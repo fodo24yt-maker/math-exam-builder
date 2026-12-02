@@ -1,12 +1,12 @@
 # Test directives: the contract between the study plan and teacher-math
 
-The study plan (written by `plan-maker`, or by hand) decides **what each practice exam is for**. It records that decision in a section of the plan file called `## Test directives`. `teacher-math` (in Generate mode) reads that section and carries out the first pending directive, or the one named in the `directive` column of today's schedule row.
+The study plan (written by `plan-maker`, or by hand) decides **what each practice exam is for**. It records that decision in a section of the plan file called `## Test directives`. `teacher-math` (in Generate mode) reads that section and carries out the first pending directive, or the one named in the `directive` column of the `exam` row being run from the schedule.
 
 This file is the single source of truth for that format. `plan-maker` must write directives that follow it.
 
 ## Location and shape
 
-The section goes inside the live plan file, `output/plans/<course>_<evaluation>/plan_<YYYY-MM-DD>.md` (the most recent date is the live plan; older plans are ignored). It is a YAML list inside a fenced code block, so it is easy for humans to read and for tools to parse:
+The section goes inside the live plan file, `output/plans/<course>_<evaluation>/plan_<start>.md` (the one with the latest start date is the live plan; older plans are ignored). It is a YAML list inside a fenced code block, so it is easy for humans to read and for tools to parse:
 
 ````markdown
 ## Test directives

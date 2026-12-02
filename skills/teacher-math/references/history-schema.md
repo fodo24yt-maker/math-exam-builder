@@ -63,14 +63,15 @@ There are two files:
 
 - `id` is the exam folder name, `YYYY-MM-DD_<slug>`.
 - `directive` is the directive `id` from the plan. It is `null` when the user asked for something outside the plan, and then `override` describes the request.
-- `status` is `ungraded` or `graded`. `score`, `item_results` and `mistakes` are filled only when the exam is graded.
+- `status` is `ungraded` or `graded`. `score`, `item_results` and `mistakes` are filled only when the exam is graded. A `graded` exam is never regraded.
+- `mistakes` is **append-only**. plan-maker's `errors.csv` keys each mistake by its position in the list (`<exam_id>#m<k>`, the k-th mistake), so entries are never reordered, rewritten or deleted. A mistake found later is appended at the end. Two mistakes on one item are two entries.
 - `score` is a percentage from 0 to 100.
 - `fingerprint` is a short, normalized description of the item's **setup** without its specific numbers. Two items with the same fingerprint count as the same exercise in `variety` mode. Some good fingerprints:
   - `"limit at infinity, rational function, equal degrees"`
   - `"definite integral by substitution, exponential inner function"`
   - `"eigenvalues of 2x2 matrix with repeated eigenvalue"`
   - `"related rates, expanding circle area"`
-- `subskill` must be specific enough to target in reinforcement. `"integration"` is too broad; `"integration by parts, choosing u for log·polynomial"` is useful.
+- `subskill` must be specific enough to target in reinforcement. When the `visionary` analysis gives the item an `exercise_type`, use it as `subskill` so plan-maker can match the mistake to the exact item. `"integration"` is too broad; `"integration by parts, choosing u for log·polynomial"` is useful.
 - `error_type` describes the student's mistake in a reusable way: `"sign error when distributing the minus"`, `"forgets the constant of integration"`, `"wrong order in matrix product"`.
 - `cause` is optional. It says why the mistake happened, which decides how it is remedied. Leave it out when the answer doesn't show it.
 

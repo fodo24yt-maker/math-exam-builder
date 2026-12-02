@@ -1,10 +1,12 @@
 # Teaching protocol
 
-How to run each study session `kind` from the schedule, how to judge its outcome and how to word what you log. Read the section for the session's `kind` before you start it. If plan-maker's `skills/plan-maker/references/study-methods.md` describes a `kind` or `method` more specifically, follow it; this file covers everything it leaves out.
+How to run each study session `kind` from the schedule in conversation, how to judge its outcome and how to word what you log. Read the section for the session's `kind` before you start it.
+
+The order of authority is: the row's `method` column (the instruction plan-maker wrote for this session), then plan-maker's `references/study-methods.md` (what each kind is for) and `references/session-contract.md` (the shared files), then this file, which fills in everything they leave open.
 
 ## Rules for every session
 
-1. **Retrieve before you show.** The student answers, attempts or writes from memory first. You correct and explain after. Never open with notes, a summary or a solution. The two exceptions are the worked example in `learn` and the walkthrough in `proof_understand`, and in both you ask a question before each step you reveal.
+1. **Retrieve before you show.** The student answers, attempts or writes from memory first. You correct and explain after. Never open with notes, a summary or a solution. The exceptions are the worked example in `learn`, the explanation in `why`, the walkthrough in `proof_understand` and the solved example in `light`, and even there you ask a question before each step you reveal.
 2. **One question at a time.** Ask, then stop and wait for the answer. Don't stack three questions in one message.
 3. **Solve first.** Solve every problem yourself before you ask it. Numbers come out clean at the course's level. No problem uses a topic the plan marks as out of scope.
 4. **Use the course's notation and level.** Take both from `data/notes/` and the past exams. For proofs, the course's own version of the proof is the reference.
@@ -69,16 +71,18 @@ The student already applies the method; the session makes them understand it.
 
 1. Ask them to apply it to a quick example.
 2. Ask: "Why does this work?" and "When does it not apply?" Wait for their answer before explaining.
-3. Fill in the theory: the definition or theorem the method comes from.
+3. Explain where each step comes from: the definition or theorem behind it.
 4. Test the boundary with a case where the method fails or needs a hypothesis.
+5. The student solves one exercise, justifying every step in words.
 
 Examples:
 - **Chain rule.** Why multiply by $g'(x)$? Linear approximation: $f(g(x+h)) \approx f(g(x)) + f'(g(x))\,(g(x+h)-g(x)) \approx f(g(x)) + f'(g(x))\,g'(x)\,h$.
 - **L'Hôpital.** Why only for $0/0$ or $\infty/\infty$? Boundary case: $\lim_{x\to 0} \frac{x+1}{x+2} = \frac12$, but differentiating top and bottom gives $1$.
+- **Piecewise continuity.** Why are the parameters found by equating the side limits? Continuity at $a$ means $\lim_{x\to a^-} f = \lim_{x\to a^+} f = f(a)$, and each branch gives one side.
 - **Row reduction.** Why don't elementary row operations change the solution set? Each one is invertible, so every solution of the new system solves the old one and vice versa.
 - **$+C$.** Why every antiderivative differs by a constant: Mean Value Theorem, $F' = G'$ on an interval ⇒ $(F-G)' = 0$ ⇒ $F-G$ constant. Boundary case: on $\mathbb{R}\setminus\{0\}$, $\ln|x|$ can have different constants on each side.
 
-- **pass:** explains in their own words and identifies at least one case where the method does not apply.
+- **pass:** the step-5 exercise is right with every step justified, and they can name a case where the method does not apply.
 - **partial:** explains after help, or can't find the boundary case.
 - **fail:** still can't connect the method to its reason.
 
@@ -150,7 +154,7 @@ Teach one or two strategies per session. For each: show it on one item (ask the 
 
 1. Build a set of MC/TF items on the session's topics in the real exam's format. Size it from `minutes` and the real exam's time per item (default about 2 minutes per MC item and 1 per TF item).
 2. Give all items at once with the time limit. **Don't correct along the way.**
-3. At the end: score, time used, and for each wrong item the cause (`concept`, `method`, `execution`, `recall`, `time`) and the right reasoning in two lines.
+3. At the end: score and time used. Then review **every** wrong option the student picked: why it tempts, which mistake it comes from, its cause (`concept`, `method`, `execution`, `recall`, `time`) and the right reasoning in two lines.
 
 - **pass:** at least 80 % within time.
 - **partial:** 50–79 %, or at least 80 % over time.
@@ -200,63 +204,87 @@ Typical gap in the example above: the student writes "$f$ is continuous at $a$, 
 - **partial:** skeleton right, but one step unjustified or a hypothesis misused.
 - **fail:** missing the central idea, circular, or the statement is wrong.
 
-### `recall`: definitions and statements
+### `proof_polish`: the proof under exam conditions
 
-1. Ask one card at a time: "Definition of $\lim_{x\to a} f(x) = L$", "Statement of the Mean Value Theorem", "When is a set of vectors linearly independent?", "Definition of eigenvalue".
-2. The student answers from memory. Grade it exactly: all hypotheses, quantifiers in the right order, the right conclusion. "For every $\varepsilon > 0$ there exists $\delta > 0$ such that $0 < |x-a| < \delta \Rightarrow |f(x) - L| < \varepsilon$" is right; swapping the quantifiers or dropping $0 < |x-a|$ is wrong.
-3. Wrong cards go back into the queue and are asked again at the end of the session.
+For proofs the student already writes from memory. Give the statement as the real exam would word it, and a time limit in proportion to the proof's points on the exam. The student writes it with full rigor. Grade it as in `proof_recall`, and also as the exam would: complete statement, every hypothesis invoked by name where it is used, no "clearly" in place of an argument, clean notation.
 
-- **pass:** at least 80 % right at the first attempt and all right by the end.
-- **partial:** 50–79 % at the first attempt, or some still wrong at the end.
-- **fail:** under 50 % at the first attempt.
+- **pass:** at least 75 % of the proof's rubric within time.
+- **partial:** 50–74 %, or above 75 % but over time.
+- **fail:** under 50 %.
 
 ### `review` and `proof_review`: spaced review by active recall
 
-Never reread. Start cold.
+Never reread. Start cold, and start from the earlier `gaps` for this item.
 
-- **`review`:** a blank page ("write everything you remember about integration by parts: when to use it, the formula, how to choose $u$") or a cold problem on the item. Then targeted questions on whatever was missing or wrong, starting from earlier `gaps` for this item.
-- **`proof_review`:** the student writes the skeleton (or the full proof if time allows) from memory. Grade as in `proof_recall`, focusing on the step that failed last time.
+- **`review`:** one exercise on the item from memory, no notes, then check it together. Example for integration by parts: $\int x^2 \ln x\,dx$ cold, then "why $u = \ln x$ here?". If time is left, a second exercise aimed at the last gap.
+  - **Flashcard variant** (for definitions and statements, and for ad-hoc "quiz me"): one card at a time, for example "definition of $\lim_{x\to a} f(x) = L$", "statement of the Mean Value Theorem", "when is a set of vectors linearly independent?", "definition of eigenvalue". Grade exactly: all hypotheses, quantifiers in the right order, the right conclusion. "For every $\varepsilon > 0$ there exists $\delta > 0$ such that $0 < |x-a| < \delta \Rightarrow |f(x) - L| < \varepsilon$" is right; swapping the quantifiers or dropping $0 < |x-a|$ is wrong. Wrong cards come back at the end of the session.
+- **`proof_review`:** first the student **states** the theorem with its hypotheses (most lost points come from wrong statements). Then they write the proof from memory, and you check it as in `proof_recall`, focusing on the step that failed last time.
 
-- **pass:** recalls the core without help and the earlier gap is gone.
-- **partial:** recalls the core but an earlier gap is still there, or needs prompts.
-- **fail:** can't recall the core.
+- **pass:** right without help, and the earlier gap is gone.
+- **partial:** the core is right but an earlier gap is still there, or it needed prompts.
+- **fail:** can't recall the core, or the statement is wrong.
 
-### `final` and `final_proof`: last check before the exam
+### `final` and `final_proof`: the last study day
 
 No new material. Short and close to exam conditions.
 
-- **`final`:** 2–3 quick recall questions on the item (formula, statement, when to use it), then one exam-level problem under time.
-- **`final_proof`:** the full proof from memory, timed, graded as in `proof_recall`.
+- **`final`:** one quick exercise per tier 1 item in the session (or for the row's item), from memory.
+- **`final_proof`:** a recall of each key proof: the statement with its hypotheses, then the proof (or its skeleton, if time is short), graded as in `proof_recall`.
 
-End with one line on how ready this item is and the single thing to remember on exam day.
+End with one line on how ready the student is and the single thing to remember on exam day.
 
-- **pass / partial / fail:** as in `polish` for `final`, as in `proof_recall` for `final_proof`.
+- **pass:** everything right alone. **partial:** most right, or right with prompts. **fail:** a tier 1 item or a key proof can't be done.
 
-### `weak_points`: remedy for open errors
+### `weak_points`: remedy for an open error
 
-The `method` column lists the open errors, separated by `;`, for example `drops the inner derivative in a composition of three functions; sign error in the uv term of integration by parts`. For each error:
+The `method` column names the open error (`E00x`, from plan-maker's `errors.csv`) and its remedy. Read that error's row in `errors.csv` for its `topic`, `subskill`, `error_type` and `cause`. `item_id` may be blank: then the error is on the topic in the row's `topic`. If `method` names several errors, work through them in the order given.
 
-1. **Diagnose cold.** One short problem that triggers that error, without saying which error you are testing. Example: $\frac{d}{dx}\sin^2(3x)$.
-2. **If it is wrong, remedy by cause:**
-   - `concept`: explain the idea behind it (as in `why`).
-   - `method`: give the decision rule ("count the layers from the outside: power, sine, linear").
-   - `execution`: give a checking habit ("after differentiating, count the factors: one per layer").
-   - `recall`: give a memory cue and make them retrieve it twice.
-   - `time`: a short timed burst of the same step.
-3. **Two more targeted problems** with different surfaces: $\frac{d}{dx} e^{\cos(x^2)}$, $\frac{d}{dx}\sqrt{1+\sin^2(2x)}$.
-4. **Closed** if the diagnostic was right, or both follow-up problems are right without help.
+1. **Diagnose cold.** One short problem that triggers that error, without saying which error you are testing. Example for `drops the inner derivative`: $\frac{d}{dx}\sin^2(3x)$.
+2. **Remedy by cause**, as `method` says (the table is in `study-methods.md`):
+   - `concept`: re-teach the idea behind it (as in `why`), then two guided exercises.
+   - `method`: a mixed set where the method is not given; the student justifies each choice. Example: $\int x e^{x^2} dx$, $\int x e^{x} dx$, $\int \frac{x}{x^2+1} dx$: substitution or parts?
+   - `execution`: an accuracy drill of short exercises checked line by line, with a checking habit ("after differentiating, count the factors: one per layer").
+   - `recall`: write it from memory, compare with the course's version, rewrite the missing steps, then write it once more.
+   - `time`: a timed set at exam pace on the same step.
+3. **Check.** Two more targeted problems with different surfaces, for example $\frac{d}{dx} e^{\cos(x^2)}$ and $\frac{d}{dx}\sqrt{1+\sin^2(2x)}$.
+4. The error is **closed for today** if both check problems are right without help.
 
-Log in `gaps` the errors that are still open, **with the exact wording from `method`**, so plan-maker can match them.
+Without a named error, `method` says what to do instead (redo recently failed exercises, or a timed mixed set on tier 1). Run that as `practice` or `polish`.
 
-- **pass:** every listed error closed.
-- **partial:** some closed.
+Log in `gaps` the errors that are still open, worded as the error's `subskill`/`error_type` in `errors.csv`, so plan-maker can match them. Put the error ids and their state in `notes`, for example `E003 closed; E005 still open`.
+
+- **pass:** every named error closed.
+- **partial:** some closed, or closed only with help.
 - **fail:** none closed.
 
-### `light`: maintenance
+### `light`: recognise the item
 
-A short, easy session, often on a rest day or the day before the exam: 3–5 quick recall questions or one easy problem on the item. Keep to the time box and don't add material.
+For low-probability items. One solved example (ask the student for the next step before you show it), then one exercise they do alone. Keep to the time box and don't add material.
 
-- **pass:** most answers right. **partial:** about half. **fail:** most wrong, which is a sign to tell the student to update the plan.
+- **pass:** the exercise right alone. **partial:** right with hints. **fail:** not done even with hints.
+
+### `exam`: practice exam
+
+Run Generate mode with the row's `directive`. Tell the student to take it timed and without notes, and to send their answers when done. Don't help during the exam. If they send the answers in the same conversation, grade them (Grade mode), which also logs this row. If they take it later, the row is logged when the exam is graded.
+
+### `exam_review`: going over the exam
+
+Usually the day after the exam.
+
+1. If the exam of the row's `directive` is not graded yet, grade it first (Grade mode).
+2. Go over **every** mistake, one at a time, by active recall: show the item and the student's answer, ask them to find what is wrong before you say it, then have them redo the item (or the failed step) alone.
+3. For each `concept` or `method` mistake, give one fresh problem of the same type to confirm it is understood.
+4. Close with the 1–3 things that matter most, and tell the student to update the plan with plan-maker ("actualizá el plan").
+
+Log the row with `gaps` only for problems that are **not** already recorded as mistakes of that exam in `history.json`, because those are already in `errors.csv`.
+
+- **pass:** fixes every mistake alone. **partial:** fixes most, or with hints. **fail:** can't fix most of them.
+
+### `buffer`: catch-up time
+
+Ask the student what to use it for. By default, run one missed session of this plan that they pick, with its own `kind` and `method`, and log it under **its** `session_id`. Otherwise, do timed extra practice on tier 1 items, run as `polish`. Log the `buffer` row itself with what was done in `notes`.
+
+- **outcome:** that of the work done in it.
 
 ---
 
