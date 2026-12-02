@@ -1,0 +1,1196 @@
+{
+  "meta": {
+    "plan_schema_version": "1.0",
+    "predictions_schema_version": "1.0",
+    "course": "Calculus 1",
+    "evaluation": "P1",
+    "exam_date": "2026-12-18",
+    "start": "2026-12-02",
+    "goal": "good",
+    "lang": "en",
+    "generated_on": "2026-12-01",
+    "predictions": "docs/examples/plan-maker/calculo1_P1/predictions.csv",
+    "profile": "docs/examples/plan-maker/student_profile.csv",
+    "history": "",
+    "total_minutes": 2400,
+    "budget_minutes": 1755,
+    "slack_minutes": 25,
+    "hedged_plan": false,
+    "params": {
+      "exam_minutes": 120,
+      "review_minutes": 45
+    },
+    "warnings": []
+  },
+  "items": [
+    {
+      "rank": 1,
+      "item_id": "LIM_EPS_DELTA",
+      "unit": "Limits",
+      "topic": "limits",
+      "exercise_type": "Prove a limit by ε-δ definition",
+      "is_proof": true,
+      "tier": "tier1",
+      "plan_tier": "tier1",
+      "hedged": false,
+      "confidence": "high",
+      "p_final": 0.92,
+      "p_plan": 0.92,
+      "expected_points": 18.4,
+      "ep_plan": 18.4,
+      "current": 2,
+      "current_eff": 2.0,
+      "level_source": "item",
+      "mistakes": 0,
+      "target": 4,
+      "gap": 2.0,
+      "weight": 41.4,
+      "scheduled": true,
+      "minutes": 345,
+      "first_day": "2026-12-02",
+      "core_done_day": "2026-12-04"
+    },
+    {
+      "rank": 2,
+      "item_id": "CONT_PIECEWISE_PARAMS",
+      "unit": "Continuity",
+      "topic": "continuity",
+      "exercise_type": "Continuity of piecewise function: find parameters",
+      "is_proof": false,
+      "tier": "tier1",
+      "plan_tier": "tier1",
+      "hedged": false,
+      "confidence": "high",
+      "p_final": 0.86,
+      "p_plan": 0.86,
+      "expected_points": 17.2,
+      "ep_plan": 17.2,
+      "current": 3,
+      "current_eff": 3.0,
+      "level_source": "item",
+      "mistakes": 0,
+      "target": 4,
+      "gap": 1.0,
+      "weight": 21.5,
+      "scheduled": true,
+      "minutes": 195,
+      "first_day": "2026-12-08",
+      "core_done_day": "2026-12-09"
+    },
+    {
+      "rank": 3,
+      "item_id": "DERIV_CHAIN_RULE",
+      "unit": "Derivatives",
+      "topic": "derivatives",
+      "exercise_type": "Derivative with the chain rule",
+      "is_proof": false,
+      "tier": "tier1",
+      "plan_tier": "tier1",
+      "hedged": false,
+      "confidence": "medium",
+      "p_final": 0.74,
+      "p_plan": 0.74,
+      "expected_points": 11.1,
+      "ep_plan": 11.1,
+      "current": 1,
+      "current_eff": 1.0,
+      "level_source": "item",
+      "mistakes": 0,
+      "target": 4,
+      "gap": 3.0,
+      "weight": 36.075,
+      "scheduled": true,
+      "minutes": 310,
+      "first_day": "2026-12-05",
+      "core_done_day": "2026-12-08"
+    },
+    {
+      "rank": 4,
+      "item_id": "PROOF_DIFF_IMPLIES_CONT",
+      "unit": "Derivatives",
+      "topic": "derivatives",
+      "exercise_type": "Prove: differentiable implies continuous",
+      "is_proof": true,
+      "tier": "tier1",
+      "plan_tier": "tier1",
+      "hedged": false,
+      "confidence": "medium",
+      "p_final": 0.63,
+      "p_plan": 0.63,
+      "expected_points": 9.45,
+      "ep_plan": 9.45,
+      "current": 0,
+      "current_eff": 0.0,
+      "level_source": "item",
+      "mistakes": 0,
+      "target": 4,
+      "gap": 4.0,
+      "weight": 40.162,
+      "scheduled": true,
+      "minutes": 345,
+      "first_day": "2026-12-02",
+      "core_done_day": "2026-12-05"
+    },
+    {
+      "rank": 5,
+      "item_id": "LIM_NOTABLE_SIN",
+      "unit": "Limits",
+      "topic": "limits",
+      "exercise_type": "Notable limits: sin u / u",
+      "is_proof": false,
+      "tier": "tier2",
+      "plan_tier": "tier2",
+      "hedged": false,
+      "confidence": "medium",
+      "p_final": 0.55,
+      "p_plan": 0.55,
+      "expected_points": 8.25,
+      "ep_plan": 8.25,
+      "current": 2,
+      "current_eff": 2.0,
+      "level_source": "item",
+      "mistakes": 0,
+      "target": 3,
+      "gap": 1.0,
+      "weight": 10.312,
+      "scheduled": true,
+      "minutes": 100,
+      "first_day": "2026-12-12",
+      "core_done_day": "2026-12-12"
+    },
+    {
+      "rank": 6,
+      "item_id": "CONT_BOLZANO_ROOT",
+      "unit": "Continuity",
+      "topic": "continuity",
+      "exercise_type": "Bolzano: existence of a root",
+      "is_proof": false,
+      "tier": "tier2",
+      "plan_tier": "tier2",
+      "hedged": false,
+      "confidence": "medium",
+      "p_final": 0.41,
+      "p_plan": 0.41,
+      "expected_points": 6.15,
+      "ep_plan": 6.15,
+      "current": 2,
+      "current_eff": 2.0,
+      "level_source": "topic",
+      "mistakes": 0,
+      "target": 3,
+      "gap": 1.0,
+      "weight": 7.688,
+      "scheduled": true,
+      "minutes": 80,
+      "first_day": "2026-12-12",
+      "core_done_day": "2026-12-13"
+    },
+    {
+      "rank": 7,
+      "item_id": "DERIV_TANGENT_LINE",
+      "unit": "Derivatives",
+      "topic": "derivatives",
+      "exercise_type": "Tangent line to a curve at a point",
+      "is_proof": false,
+      "tier": "tier2",
+      "plan_tier": "tier2",
+      "hedged": false,
+      "confidence": "low",
+      "p_final": 0.38,
+      "p_plan": 0.5,
+      "expected_points": 3.8,
+      "ep_plan": 5.0,
+      "current": 1,
+      "current_eff": 1.0,
+      "level_source": "assumed",
+      "mistakes": 0,
+      "target": 3,
+      "gap": 2.0,
+      "weight": 11.25,
+      "scheduled": true,
+      "minutes": 110,
+      "first_day": "2026-12-09",
+      "core_done_day": "2026-12-12"
+    },
+    {
+      "rank": 8,
+      "item_id": "LIM_INF_RATIONAL",
+      "unit": "Limits",
+      "topic": "limits",
+      "exercise_type": "Limit at infinity of a rational function",
+      "is_proof": false,
+      "tier": "tier3",
+      "plan_tier": "tier3",
+      "hedged": false,
+      "confidence": "medium",
+      "p_final": 0.28,
+      "p_plan": 0.28,
+      "expected_points": 2.8,
+      "ep_plan": 2.8,
+      "current": 1,
+      "current_eff": 1.0,
+      "level_source": "assumed",
+      "mistakes": 0,
+      "target": 3,
+      "gap": 2.0,
+      "weight": 6.3,
+      "scheduled": true,
+      "minutes": 70,
+      "first_day": "2026-12-14",
+      "core_done_day": "2026-12-14"
+    },
+    {
+      "rank": 9,
+      "item_id": "PROOF_BOLZANO",
+      "unit": "Continuity",
+      "topic": "continuity",
+      "exercise_type": "Prove Bolzano's theorem",
+      "is_proof": true,
+      "tier": "tier3",
+      "plan_tier": "tier2",
+      "hedged": true,
+      "confidence": "low",
+      "p_final": 0.24,
+      "p_plan": 0.35,
+      "expected_points": 4.8,
+      "ep_plan": 7.0,
+      "current": 2,
+      "current_eff": 2.0,
+      "level_source": "topic",
+      "mistakes": 0,
+      "target": 3,
+      "gap": 1.0,
+      "weight": 8.75,
+      "scheduled": true,
+      "minutes": 90,
+      "first_day": "2026-12-12",
+      "core_done_day": "2026-12-12"
+    },
+    {
+      "rank": 10,
+      "item_id": "CONT_CLASSIFY_DISC",
+      "unit": "Continuity",
+      "topic": "continuity",
+      "exercise_type": "Classify discontinuities",
+      "is_proof": false,
+      "tier": "low",
+      "plan_tier": "low",
+      "hedged": false,
+      "confidence": "medium",
+      "p_final": 0.12,
+      "p_plan": 0.12,
+      "expected_points": 1.2,
+      "ep_plan": 1.2,
+      "current": 2,
+      "current_eff": 2.0,
+      "level_source": "topic",
+      "mistakes": 0,
+      "target": 2,
+      "gap": 0.0,
+      "weight": 0.3,
+      "scheduled": true,
+      "minutes": 20,
+      "first_day": "2026-12-16",
+      "core_done_day": "2026-12-16"
+    },
+    {
+      "rank": 11,
+      "item_id": "LIM_SQUEEZE",
+      "unit": "Limits",
+      "topic": "limits",
+      "exercise_type": "Squeeze theorem for a limit",
+      "is_proof": false,
+      "tier": "low",
+      "plan_tier": "low",
+      "hedged": false,
+      "confidence": "low",
+      "p_final": 0.08,
+      "p_plan": 0.13,
+      "expected_points": 1.2,
+      "ep_plan": 1.95,
+      "current": 1,
+      "current_eff": 1.0,
+      "level_source": "assumed",
+      "mistakes": 0,
+      "target": 2,
+      "gap": 1.0,
+      "weight": 2.438,
+      "scheduled": true,
+      "minutes": 35,
+      "first_day": "2026-12-14",
+      "core_done_day": "2026-12-16"
+    },
+    {
+      "rank": 12,
+      "item_id": "PROOF_DEDEKIND",
+      "unit": "Real numbers",
+      "topic": "reals",
+      "exercise_type": "Construct ℝ with Dedekind cuts",
+      "is_proof": true,
+      "tier": "low",
+      "plan_tier": "low",
+      "hedged": false,
+      "confidence": "low",
+      "p_final": 0.05,
+      "p_plan": 0.075,
+      "expected_points": 0.75,
+      "ep_plan": 1.125,
+      "current": 1,
+      "current_eff": 1.0,
+      "level_source": "assumed",
+      "mistakes": 0,
+      "target": 2,
+      "gap": 1.0,
+      "weight": 1.406,
+      "scheduled": true,
+      "minutes": 30,
+      "first_day": "2026-12-16",
+      "core_done_day": "2026-12-16"
+    },
+    {
+      "rank": 13,
+      "item_id": "DERIV_IMPLICIT",
+      "unit": "Derivatives",
+      "topic": "derivatives",
+      "exercise_type": "Implicit differentiation",
+      "is_proof": false,
+      "tier": "low",
+      "plan_tier": "low",
+      "hedged": false,
+      "confidence": "low",
+      "p_final": 0.02,
+      "p_plan": 0.02,
+      "expected_points": 0.2,
+      "ep_plan": 0.2,
+      "current": 1,
+      "current_eff": 1.0,
+      "level_source": "assumed",
+      "mistakes": 0,
+      "target": 2,
+      "gap": 1.0,
+      "weight": 0.25,
+      "scheduled": false,
+      "minutes": 0,
+      "first_day": null,
+      "core_done_day": null
+    }
+  ],
+  "stages": [
+    {
+      "n": 1,
+      "from": "2026-12-02",
+      "to": "2026-12-05",
+      "ends_with": "T01",
+      "topics": [
+        "derivatives",
+        "limits"
+      ],
+      "items": [
+        "LIM_EPS_DELTA",
+        "PROOF_DIFF_IMPLIES_CONT",
+        "DERIV_CHAIN_RULE"
+      ]
+    },
+    {
+      "n": 2,
+      "from": "2026-12-06",
+      "to": "2026-12-11",
+      "ends_with": "T02",
+      "topics": [
+        "continuity",
+        "derivatives",
+        "limits"
+      ],
+      "items": [
+        "DERIV_CHAIN_RULE",
+        "LIM_EPS_DELTA",
+        "PROOF_DIFF_IMPLIES_CONT",
+        "CONT_PIECEWISE_PARAMS",
+        "DERIV_TANGENT_LINE"
+      ]
+    },
+    {
+      "n": 3,
+      "from": "2026-12-12",
+      "to": "2026-12-15",
+      "ends_with": "T03",
+      "topics": [
+        "continuity",
+        "derivatives",
+        "limits"
+      ],
+      "items": [
+        "DERIV_TANGENT_LINE",
+        "LIM_NOTABLE_SIN",
+        "PROOF_BOLZANO",
+        "CONT_BOLZANO_ROOT",
+        "DERIV_CHAIN_RULE",
+        "CONT_PIECEWISE_PARAMS",
+        "LIM_INF_RATIONAL",
+        "LIM_SQUEEZE"
+      ]
+    },
+    {
+      "n": 4,
+      "from": "2026-12-16",
+      "to": "2026-12-17",
+      "ends_with": "",
+      "topics": [
+        "continuity",
+        "derivatives",
+        "limits",
+        "reals"
+      ],
+      "items": [
+        "LIM_INF_RATIONAL",
+        "LIM_SQUEEZE",
+        "PROOF_DEDEKIND",
+        "CONT_CLASSIFY_DISC",
+        "DERIV_TANGENT_LINE",
+        "LIM_EPS_DELTA",
+        "CONT_PIECEWISE_PARAMS",
+        "DERIV_CHAIN_RULE",
+        "PROOF_DIFF_IMPLIES_CONT",
+        "PROOF_BOLZANO"
+      ]
+    }
+  ],
+  "directives": [
+    {
+      "id": "T01",
+      "suggested_date": "2026-12-05",
+      "status": "pending",
+      "mode": "variety",
+      "format": "as_exam",
+      "scope": "multi_topic",
+      "topics": [
+        {
+          "topic": "limits",
+          "weight": 41
+        },
+        {
+          "topic": "continuity",
+          "weight": 38
+        },
+        {
+          "topic": "derivatives",
+          "weight": 21
+        }
+      ],
+      "exclude": [
+        "reals"
+      ],
+      "difficulty": "-1",
+      "notes": "Studied so far or already solid: Prove a limit by ε-δ definition; Prove: differentiable implies continuous; Continuity of piecewise function: find parameters. Include proofs from: lim f(x) = L as x → a, by the ε-δ definition (linear or quadratic f); If f is differentiable at a, then f is continuous at a.",
+      "duration_min": 120,
+      "diagnostic": false
+    },
+    {
+      "id": "T02",
+      "suggested_date": "2026-12-11",
+      "status": "pending",
+      "mode": "reinforce",
+      "format": "as_exam",
+      "scope": "multi_topic",
+      "topics": [
+        {
+          "topic": "derivatives",
+          "weight": 42
+        },
+        {
+          "topic": "limits",
+          "weight": 30
+        },
+        {
+          "topic": "continuity",
+          "weight": 28
+        }
+      ],
+      "exclude": [
+        "reals"
+      ],
+      "difficulty": "as_exam",
+      "notes": "Most points on the open mistakes in output/exams/history.json; if there are none yet, on the weakest items: Prove: differentiable implies continuous; Derivative with the chain rule; Prove a limit by ε-δ definition. Include proofs from: lim f(x) = L as x → a, by the ε-δ definition (linear or quadratic f); If f is differentiable at a, then f is continuous at a.",
+      "duration_min": 120,
+      "diagnostic": false
+    },
+    {
+      "id": "T03",
+      "suggested_date": "2026-12-15",
+      "status": "pending",
+      "mode": "mock",
+      "format": "as_exam",
+      "scope": "multi_topic",
+      "topics": [
+        {
+          "topic": "limits",
+          "weight": 37
+        },
+        {
+          "topic": "continuity",
+          "weight": 34
+        },
+        {
+          "topic": "derivatives",
+          "weight": 29
+        }
+      ],
+      "exclude": [],
+      "difficulty": "as_exam",
+      "notes": "Dress rehearsal of P1: real structure, points, difficulty and time. Follow exam_blueprint.csv in docs/examples/plan-maker/calculo1_P1 slot by slot (alternatives if the blueprint was already used). Include proofs from: lim f(x) = L as x → a, by the ε-δ definition (linear or quadratic f); If f is differentiable at a, then f is continuous at a; If f is continuous on [a, b] and f(a)·f(b) < 0, there is c in (a, b) with f(c) = 0.",
+      "duration_min": 120,
+      "diagnostic": false
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-02",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 90,
+          "kind": "proof_reproduce",
+          "item_id": "LIM_EPS_DELTA",
+          "directive": "",
+          "blocks": [
+            45,
+            45
+          ]
+        },
+        {
+          "minutes": 60,
+          "kind": "proof_understand",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            45,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 90,
+          "kind": "proof_reproduce",
+          "item_id": "LIM_EPS_DELTA",
+          "directive": "",
+          "blocks": [
+            45,
+            45
+          ]
+        },
+        {
+          "minutes": 60,
+          "kind": "proof_understand",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 80,
+          "kind": "proof_reproduce",
+          "item_id": "LIM_EPS_DELTA",
+          "directive": "",
+          "blocks": [
+            40,
+            40
+          ]
+        },
+        {
+          "minutes": 10,
+          "kind": "proof_understand",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            10
+          ]
+        },
+        {
+          "minutes": 60,
+          "kind": "proof_reproduce",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            45,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "capacity": 240,
+      "sessions": [
+        {
+          "minutes": 120,
+          "kind": "exam",
+          "item_id": "",
+          "directive": "T01",
+          "blocks": [
+            120
+          ]
+        },
+        {
+          "minutes": 70,
+          "kind": "proof_reproduce",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            30,
+            40
+          ]
+        },
+        {
+          "minutes": 45,
+          "kind": "learn",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            45
+          ]
+        },
+        {
+          "minutes": 5,
+          "kind": "buffer",
+          "item_id": "",
+          "directive": "",
+          "blocks": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "capacity": 60,
+      "sessions": [
+        {
+          "minutes": 45,
+          "kind": "exam_review",
+          "item_id": "",
+          "directive": "T01",
+          "blocks": [
+            45
+          ]
+        },
+        {
+          "minutes": 15,
+          "kind": "learn",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 40,
+          "kind": "proof_review",
+          "item_id": "LIM_EPS_DELTA",
+          "directive": "",
+          "blocks": [
+            40
+          ]
+        },
+        {
+          "minutes": 40,
+          "kind": "proof_review",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            40
+          ]
+        },
+        {
+          "minutes": 30,
+          "kind": "learn",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            30
+          ]
+        },
+        {
+          "minutes": 40,
+          "kind": "practice",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 100,
+          "kind": "practice",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            10,
+            45,
+            45
+          ]
+        },
+        {
+          "minutes": 50,
+          "kind": "polish",
+          "item_id": "CONT_PIECEWISE_PARAMS",
+          "directive": "",
+          "blocks": [
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 45,
+          "kind": "proof_review",
+          "item_id": "LIM_EPS_DELTA",
+          "directive": "",
+          "blocks": [
+            45
+          ]
+        },
+        {
+          "minutes": 95,
+          "kind": "polish",
+          "item_id": "CONT_PIECEWISE_PARAMS",
+          "directive": "",
+          "blocks": [
+            50,
+            45
+          ]
+        },
+        {
+          "minutes": 10,
+          "kind": "learn",
+          "item_id": "DERIV_TANGENT_LINE",
+          "directive": "",
+          "blocks": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 45,
+          "kind": "proof_review",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            45
+          ]
+        },
+        {
+          "minutes": 40,
+          "kind": "review",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            40
+          ]
+        },
+        {
+          "minutes": 20,
+          "kind": "learn",
+          "item_id": "DERIV_TANGENT_LINE",
+          "directive": "",
+          "blocks": [
+            20
+          ]
+        },
+        {
+          "minutes": 40,
+          "kind": "practice",
+          "item_id": "DERIV_TANGENT_LINE",
+          "directive": "",
+          "blocks": [
+            40
+          ]
+        },
+        {
+          "minutes": 5,
+          "kind": "buffer",
+          "item_id": "",
+          "directive": "",
+          "blocks": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 120,
+          "kind": "exam",
+          "item_id": "",
+          "directive": "T02",
+          "blocks": [
+            120
+          ]
+        },
+        {
+          "minutes": 25,
+          "kind": "review",
+          "item_id": "CONT_PIECEWISE_PARAMS",
+          "directive": "",
+          "blocks": [
+            25
+          ]
+        },
+        {
+          "minutes": 5,
+          "kind": "buffer",
+          "item_id": "",
+          "directive": "",
+          "blocks": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "capacity": 240,
+      "sessions": [
+        {
+          "minutes": 45,
+          "kind": "exam_review",
+          "item_id": "",
+          "directive": "T02",
+          "blocks": [
+            45
+          ]
+        },
+        {
+          "minutes": 10,
+          "kind": "practice",
+          "item_id": "DERIV_TANGENT_LINE",
+          "directive": "",
+          "blocks": [
+            10
+          ]
+        },
+        {
+          "minutes": 75,
+          "kind": "practice",
+          "item_id": "LIM_NOTABLE_SIN",
+          "directive": "",
+          "blocks": [
+            40,
+            35
+          ]
+        },
+        {
+          "minutes": 70,
+          "kind": "proof_reproduce",
+          "item_id": "PROOF_BOLZANO",
+          "directive": "",
+          "blocks": [
+            35,
+            35
+          ]
+        },
+        {
+          "minutes": 40,
+          "kind": "practice",
+          "item_id": "CONT_BOLZANO_ROOT",
+          "directive": "",
+          "blocks": [
+            30,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "capacity": 60,
+      "sessions": [
+        {
+          "minutes": 40,
+          "kind": "review",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            40
+          ]
+        },
+        {
+          "minutes": 20,
+          "kind": "practice",
+          "item_id": "CONT_BOLZANO_ROOT",
+          "directive": "",
+          "blocks": [
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 25,
+          "kind": "review",
+          "item_id": "CONT_PIECEWISE_PARAMS",
+          "directive": "",
+          "blocks": [
+            25
+          ]
+        },
+        {
+          "minutes": 15,
+          "kind": "review",
+          "item_id": "DERIV_TANGENT_LINE",
+          "directive": "",
+          "blocks": [
+            15
+          ]
+        },
+        {
+          "minutes": 25,
+          "kind": "review",
+          "item_id": "LIM_NOTABLE_SIN",
+          "directive": "",
+          "blocks": [
+            25
+          ]
+        },
+        {
+          "minutes": 20,
+          "kind": "proof_review",
+          "item_id": "PROOF_BOLZANO",
+          "directive": "",
+          "blocks": [
+            20
+          ]
+        },
+        {
+          "minutes": 20,
+          "kind": "learn",
+          "item_id": "LIM_INF_RATIONAL",
+          "directive": "",
+          "blocks": [
+            20
+          ]
+        },
+        {
+          "minutes": 30,
+          "kind": "practice",
+          "item_id": "LIM_INF_RATIONAL",
+          "directive": "",
+          "blocks": [
+            30
+          ]
+        },
+        {
+          "minutes": 15,
+          "kind": "light",
+          "item_id": "LIM_SQUEEZE",
+          "directive": "",
+          "blocks": [
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 120,
+          "kind": "exam",
+          "item_id": "",
+          "directive": "T03",
+          "blocks": [
+            120
+          ]
+        },
+        {
+          "minutes": 20,
+          "kind": "review",
+          "item_id": "CONT_BOLZANO_ROOT",
+          "directive": "",
+          "blocks": [
+            20
+          ]
+        },
+        {
+          "minutes": 10,
+          "kind": "light",
+          "item_id": "LIM_SQUEEZE",
+          "directive": "",
+          "blocks": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 45,
+          "kind": "exam_review",
+          "item_id": "",
+          "directive": "T03",
+          "blocks": [
+            45
+          ]
+        },
+        {
+          "minutes": 20,
+          "kind": "review",
+          "item_id": "LIM_INF_RATIONAL",
+          "directive": "",
+          "blocks": [
+            20
+          ]
+        },
+        {
+          "minutes": 10,
+          "kind": "light",
+          "item_id": "LIM_SQUEEZE",
+          "directive": "",
+          "blocks": [
+            10
+          ]
+        },
+        {
+          "minutes": 30,
+          "kind": "light",
+          "item_id": "PROOF_DEDEKIND",
+          "directive": "",
+          "blocks": [
+            30
+          ]
+        },
+        {
+          "minutes": 20,
+          "kind": "light",
+          "item_id": "CONT_CLASSIFY_DISC",
+          "directive": "",
+          "blocks": [
+            20
+          ]
+        },
+        {
+          "minutes": 15,
+          "kind": "review",
+          "item_id": "DERIV_TANGENT_LINE",
+          "directive": "",
+          "blocks": [
+            15
+          ]
+        },
+        {
+          "minutes": 10,
+          "kind": "buffer",
+          "item_id": "",
+          "directive": "",
+          "blocks": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 30,
+          "kind": "final_proof",
+          "item_id": "LIM_EPS_DELTA",
+          "directive": "",
+          "blocks": [
+            30
+          ]
+        },
+        {
+          "minutes": 30,
+          "kind": "final",
+          "item_id": "CONT_PIECEWISE_PARAMS",
+          "directive": "",
+          "blocks": [
+            30
+          ]
+        },
+        {
+          "minutes": 25,
+          "kind": "final",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            25
+          ]
+        },
+        {
+          "minutes": 25,
+          "kind": "final_proof",
+          "item_id": "PROOF_DIFF_IMPLIES_CONT",
+          "directive": "",
+          "blocks": [
+            25
+          ]
+        },
+        {
+          "minutes": 15,
+          "kind": "final_proof",
+          "item_id": "PROOF_BOLZANO",
+          "directive": "",
+          "blocks": [
+            15
+          ]
+        },
+        {
+          "minutes": 25,
+          "kind": "buffer",
+          "item_id": "",
+          "directive": "",
+          "blocks": [
+            25
+          ]
+        }
+      ]
+    }
+  ]
+}
