@@ -1,2 +1,6 @@
 # Private Claude instructions
 CLAUDE.md
+
+# Python
+__pycache__/
+*.pyc

@@ -24,6 +24,20 @@ Reads everything you provide (past exams, class notes, syllabus, any other mater
 - **Output:** topic priority ranking and an estimate of what the exam will look like.
 - **Feeds:** `plan-maker` (what to prioritize) and `exam-generator` (what the exam should contain).
 
+**How it estimates.** Past exams are extracted year by year, one row per exercise, and every exercise type and proof becomes an *item*. `skills/visionary/scripts/visionary.py` uses only the Python standard library and estimates each item's probability of appearing:
+- a recency-discounted Beta-Binomial with empirical-Bayes shrinkage
+- a per-item Markov chain for rotations
+- this term's theory, practice sheets and teacher statements
+- an expected-level judgement that keeps above-level proofs from looking likely
+- a constraint that keeps the probabilities consistent with the exam's size
+
+A walk-forward backtest on the latest past exams reports honest accuracy (Brier score against naive baselines). Details: `skills/visionary/references/statistical-model.md`.
+
+**Visionary outputs** (in `output/analysis/<course>_<evaluation>/`; schema in `skills/visionary/references/output-contract.md`):
+- `predictions.csv` / `predictions.json`: the ranked table for `plan-maker`. Per item: appearances per year, probability with an 80% interval, confidence, tier, expected points, and a rationale.
+- `exam_blueprint.csv`: the most probable exam, slot by slot, for `exam-generator`.
+- `report.md`: the analysis for the student, including the proofs to master and the material above the course level.
+
 ### 2. `plan-maker` (study planner)
 
 Builds a day-by-day study plan. It takes into account:
@@ -96,7 +110,7 @@ Empty folders contain a `.gitkeep` file so Git tracks them; it can be deleted on
 ## Roadmap
 
 - [x] Project structure and README
-- [ ] `visionary` skill
+- [x] `visionary` skill
 - [ ] `plan-maker` skill
 - [ ] `exam-generator` skill
 - [ ] Plugin manifest (`.claude-plugin/plugin.json`)
