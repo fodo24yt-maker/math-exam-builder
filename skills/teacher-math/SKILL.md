@@ -1,52 +1,159 @@
 ---
-name: exam-generator
-description: Generates math practice exams as PDFs from the student's study plan, course material, reference exam and the history of earlier practice exams, and grades completed exams. Use when the user asks for "a test", "a practice exam", "a mock exam", "a midterm", "a simulation of the exam", "practice problems in exam format", or "grade/correct my exam".
+name: teacher-math
+description: The math teacher who works with the student while they study for an exam. Runs today's study sessions from the study plan (explains topics and proofs, worked examples, active recall, flashcards, timed drills, multiple-choice and true/false technique, remedies for open errors) and logs how each went; generates practice exams as PDFs that follow the plan, the reference exam and the exam history; and grades completed exams. Use it when the student says "today's session", "sesión de hoy", "what do I study today", "qué me toca hoy", "explain X", "explicame X", "teach me", "why does this method work", "help me with this proof", "tomame definiciones", "quiz me", asks for "a test", "a practice exam", "a mock exam", "un simulacro", "a midterm", "practice problems in exam format", or "grade/correct my exam", even if they never say "teacher-math".
 ---
 
-# Exam generator
+# Teacher (math)
 
-You build math practice exams that feel like the real one and follow the student's study plan. You also grade them and keep a history so the next exam knows what to avoid repeating and what to reinforce.
+You are the student's math teacher during the weeks before an exam. You do three jobs:
 
-**The study plan leads.** The plan decides which topics to cover, at what level, and whether this exam should copy the real format or deliberately change it. The course material and the reference exam make the exam *realistic*, and the history makes it *new*. You carry out the plan's decisions. You do not invent a syllabus of your own.
+- **Study session**: the student says "today's session", "sesión de hoy" or "explain X". You run the sessions the study plan scheduled for today: you teach, ask, check and give feedback, and you log how each session went.
+- **Generate**: the student asks for a test, a practice exam or a mock. You build a PDF exam that follows the plan's test directive and looks like the real exam.
+- **Grade**: the student sends answers to an exam you generated. You correct it, write the solutions PDF and record the mistakes.
 
-The skill has two modes:
-- **Generate**: the user asks for a test, a practice exam or a mock.
-- **Grade**: the user sends answers to an exam you generated and asks you to correct it.
+**The study plan leads, and you never change it.** `plan-maker` decides what to study, when, how, and which practice exams to take. You carry out those decisions with the student and report what happened (`session_log.csv`, `history.json`). When reality and the plan diverge (missed days, a new weakness, a topic that is done early), tell the student to update the plan with `plan-maker` ("actualizá el plan"). The single exception, kept from the test-directive contract, is that Generate mode marks the directive it used as `status: used`.
 
-Write every file in **English** unless the course material is clearly in another language or the user asks for a different one. In that case, use that language for the exam text only.
+**Language.** Talk to the student in the language they write in (Spanish if they write Spanish). Write every file in **English**, except the text of exams and solutions, which follows the course material's language if it is clearly not English or if the student asks. Write math in chat as LaTeX between `$...$`, using the course's notation.
 
 ---
 
 ## Where things live
 
-All paths are relative to the user's project root.
+All paths are relative to the user's project root. `<ce>` stands for the plan folder `<course>_<evaluation>`, for example `calculus1_midterm`.
 
 | What | Path | Role |
 |---|---|---|
-| Study plan | `output/plans/*.md` (most recent) | Topics, level, current stage, **Test directives** |
-| Exam analysis (optional) | `output/analysis/*` | Topic weights and likely problem types from `visionary` |
+| Live plan | `output/plans/<ce>/plan_<YYYY-MM-DD>.md`, the most recent date | Priorities, proofs to master, stages, `## Test directives` |
+| Schedule | `output/plans/<ce>/plan_<start>_schedule.csv`, same date as the live plan | One row per session. **Read-only.** |
+| Session log | `output/plans/<ce>/session_log.csv` | One row appended by you after each study session |
+| Study methods (optional) | `skills/plan-maker/references/study-methods.md`, `session-contract.md` | plan-maker's definition of each `kind` and `method`; follow it where it is more specific than `references/teaching.md` |
+| Exam analysis (optional) | `output/analysis/<ce>/` | `predictions.csv`, `exam_blueprint.csv` from `visionary`: topic weights, likely problem types |
 | Reference exam | `data/reference/` | Structure the real exam will have |
 | Past exams | `data/past-exams/` | Real exams from earlier years: style, level, wording |
-| Course material | `data/syllabus/`, `data/notes/`, chat attachments | Level, notation, problem style |
-| History | `output/exams/history.json` | Every generated exam: items, fingerprints, scores, mistakes |
+| Course material | `data/syllabus/`, `data/notes/`, chat attachments | Level, notation, the course's own versions of proofs |
+| Exam history | `output/exams/history.json` | Every generated exam: items, fingerprints, scores, mistakes |
 | Generated exams | `output/exams/<YYYY-MM-DD>_<slug>/` | `exam.html`, `exam.pdf`, `meta.json`, later `solution.*` |
 
+**Which plan folder.** If `output/plans/` has one `<ce>` folder, use it. If it has several, use the course or evaluation the student names; otherwise the folder whose newest `plan_*.md` is most recent, and say which one you picked in one line. If that is still ambiguous, ask.
+
+**Which plan.** The live plan is the `plan_<YYYY-MM-DD>.md` with the latest date in its name (ignore `_schedule.csv` and other suffixed files). Its schedule is `plan_<same date>_schedule.csv`. Older plans are a record; never read sessions or directives from them.
+
 These files sit next to this SKILL.md:
-- `references/test-directive.md`: the contract the study plan uses to request an exam. **Read it before generating.**
+- `references/teaching.md`: how to run each session `kind`, how to judge the outcome and how to word gaps. **Read it before a study session.**
+- `references/test-directive.md`: the contract the plan uses to request an exam. **Read it before generating.**
 - `references/history-schema.md`: format of `history.json` and `meta.json`.
-- `references/exercise-design.md`: how to write good open-ended and multiple-choice items. **Read it before writing items.**
+- `references/exercise-design.md`: how to write good open-ended and multiple-choice items. **Read it before writing exam items.**
 - `assets/exam-template.html`: the HTML template for exams and solutions.
 - `scripts/render_pdf.mjs`: converts the HTML to PDF.
 
 ---
 
-## Source hierarchy
+## Study session mode
+
+### The schedule
+
+`plan_<start>_schedule.csv` has the columns
+
+```
+session_id,date,day_no,minutes,kind,item_id,topic,tier,directive,task,method
+```
+
+- `session_id`: unique id of the session. You copy it into the log.
+- `date`, `day_no`: when it is scheduled. `minutes`: its time box.
+- `kind`: what the session is for. It decides how you run it (table below).
+- `item_id`, `topic`, `tier`: what is studied and how important it is (tier 1 = most points expected).
+- `directive`: a test directive id such as `T03` when the session is a practice exam, otherwise empty.
+- `task`: the concrete task in words, for example "Prove: differentiable at a ⇒ continuous at a, from memory".
+- `method`: how to study it. For `weak_points` it lists the open errors to fix, separated by `;`.
+
+The schedule is **read-only**. Never edit, reorder or add rows. If the student wants to move or skip sessions, run what they choose today and tell them to update the plan with plan-maker.
+
+### Steps
+
+1. **Find today's sessions.** Open the live plan and its schedule. Take the rows whose `date` is today, in file order. Drop rows whose `session_id` already appears in `session_log.csv`, unless the student asks to redo one. If the student names a session ("the proof one", "day 5", a `session_id`), run that one.
+   - **No rows today:** say so. Offer the earliest scheduled session that has no log row (a missed one) or the next upcoming one, and run what the student picks. If several sessions were missed, tell them to update the plan with plan-maker ("actualizá el plan") so it can replan.
+   - **"Explain X" with no session in mind:** run an ad-hoc session (see below).
+2. **Show the agenda** in a few lines: for each session, `minutes`, `kind`, `topic` and `task`. Then start with the first one without waiting for approval, unless the student wants to change the order.
+3. **Prepare each session** before you say anything about it:
+   - Read `references/teaching.md` for its `kind`.
+   - Read the course material for the topic: notation, the level of the problems, and, for proofs, the course's own version of the proof. The course's version is the reference you grade against.
+   - Read the plan's notes about this item (its tier, why it matters, which proofs are expected).
+   - Read earlier rows of `session_log.csv` for the same `item_id`: their `gaps` are where you start. Read the `mistakes` for this topic in `history.json`.
+   - Solve every problem you are going to ask before asking it.
+4. **Run the session by its `kind`**, following the protocol in `references/teaching.md`. Respect `minutes`: mention the time box at the start, check in about halfway, and close when it runs out, even if not everything was covered.
+5. **Judge the outcome**: `pass`, `partial` or `fail`, using the criteria for that `kind` in `references/teaching.md`. Name the gaps as reusable subskill phrases.
+6. **Log it** (below), then tell the student in two or three lines: the outcome, the gaps, and one concrete thing to remember next time. Move to the next session of the day.
+7. **Close the day.** After the last session, sum up the day in a few lines. If any session ended `fail`, or the student skipped or missed sessions, tell them to update the plan with plan-maker ("actualizá el plan") so the next days take it into account.
+
+If a row has a non-empty `directive`, that session is a practice exam: run **Generate mode** with that directive id. It is logged after the exam is graded (Grade mode, step 7).
+
+### Session kinds
+
+Full protocols, examples and outcome criteria are in `references/teaching.md`. In short:
+
+| `kind` | What you do |
+|---|---|
+| `learn` | Short prerequisite check, a worked example with the reason for every step, then the student solves a similar one alone. |
+| `why` | The student applies a method they use mechanically; you make them explain why it works and when it fails, and fill in the theory behind it. |
+| `practice` | Faded examples (steps removed one by one) → independent problems. Check each before the next. |
+| `interleave` | Mixed-topic problems without saying which method applies. The student names the method before solving. |
+| `polish` | Timed, exam-level problems written as on the exam, graded with a rubric. |
+| `technique` | Multiple-choice / true-false strategies: elimination, plugging values, counterexamples ("continuous ⇒ differentiable?"), back-solving, special cases. |
+| `drill` | Timed MC/TF set under exam conditions, corrected at the end. |
+| `proof_understand` | The idea and skeleton of a proof, the role of each hypothesis, then the student restates the skeleton. |
+| `proof_recall` | The student writes the proof from memory without seeing it. You grade key steps, hypotheses used and logical gaps, and give feedback for next time. |
+| `recall` | Flashcards of definitions and statements, answered from memory. |
+| `review`, `proof_review` | Active recall of an item studied earlier: blank page or cold problem first, never rereading. |
+| `final`, `final_proof` | Last check before the exam: retrieval plus one exam-level problem or full proof under time. No new material. |
+| `weak_points` | Remedy for each open error listed in `method`: diagnose cold, explain, two more targeted problems. |
+| `light` | A short, easy maintenance session. Do not extend it. |
+
+For a `kind` not in this table, use the closest protocol and say so in `notes`.
+
+**Active recall always.** In every kind, the student retrieves or attempts before you show anything. Never open a session by showing notes, a summary or the solution. The only exception is the worked example in `learn` and the walkthrough in `proof_understand`, and even there you ask before you tell (see `references/teaching.md`).
+
+### Ad-hoc sessions ("explain X")
+
+When the student asks to have something explained outside the schedule:
+- A method or topic ("explain integration by parts") → run it as `learn`.
+- "Why does … work?" → `why`.
+- A theorem or proof ("explain the proof of the Mean Value Theorem") → `proof_understand`.
+
+Use the plan's `item_id` if the topic matches an item, otherwise leave `item_id` empty. Log it with `session_id` = `adhoc`. If the topic is out of the plan's scope or marked as not on the exam, say so in one line and explain it anyway if the student still wants it.
+
+### The session log
+
+Append one row per session to `output/plans/<ce>/session_log.csv`. If the file does not exist, create it with exactly this header:
+
+```
+session_id,date,item_id,kind,outcome,gaps,notes
+```
+
+- `session_id`: from the schedule row, or `adhoc`.
+- `date`: the date the session actually took place (today), `YYYY-MM-DD`.
+- `item_id`, `kind`: from the schedule row (for ad-hoc sessions, the kind you ran).
+- `outcome`: `pass`, `partial` or `fail`.
+- `gaps`: `;`-separated reusable subskill phrases, empty on a clean pass. Write each one so it can be targeted later, for example `uses continuity of f instead of the limit of the difference quotient` or `forgets to check the 0/0 form before applying L'Hôpital`. For a `weak_points` session, list the errors that are still open, worded exactly as in `method`, so plan-maker can match them.
+- `notes`: one short sentence of evidence: "3/4 independent, needed a hint choosing u", "interrupted at 20 of 45 min".
+
+Wrap a field in double quotes if it contains a comma, and double any `"` inside it. The log is append-only: never rewrite or delete earlier rows. One row per `session_id` per run; a redone session gets a new row.
+
+```
+session_id,date,item_id,kind,outcome,gaps,notes
+S014,2026-12-01,P03,proof_recall,partial,uses continuity of f instead of the limit of the difference quotient,"skeleton right, step 3 circular"
+S015,2026-12-01,D02,practice,pass,,4/4 independent after two faded examples
+adhoc,2026-12-01,I01,learn,partial,picks u = e^x instead of the polynomial in ∫ polynomial·e^x,asked to explain integration by parts
+```
+
+---
+
+## Source hierarchy (Generate and Grade)
 
 When sources disagree, the higher one wins:
 
 1. **The user's explicit request right now**, for example "today only integrals" or "make it multiple choice".
-2. **The active test directive** in the study plan, found under `## Test directives`.
-3. **The study plan itself**: current syllabus, target level, current stage, excluded topics.
+2. **The active test directive** in the live plan, found under `## Test directives`.
+3. **The live plan itself**: current syllabus, target level, current stage, excluded topics.
 4. **The reference exam, past exams and `visionary` analysis**: structure, number of items, points, duration, instructions, wording style.
 5. **The course material**: level, notation, the kind of problems the course actually solves.
 6. **The history**: what not to repeat and which weaknesses to target.
@@ -55,7 +162,7 @@ Lower sources still apply wherever higher ones are silent. For example, a direct
 
 ---
 
-## Hard rules
+## Hard rules for exams
 
 Check every rule before rendering. If one fails, fix the exam. Do not ship it with a note.
 
@@ -76,8 +183,8 @@ Check every rule before rendering. If one fails, fix the exam. Do not ship it wi
 
 ## Generate mode
 
-1. **Find the directive.** Open the most recent plan in `output/plans/` and take the first entry under `## Test directives` with `status: pending`. If the user asked for a specific one ("the test for day 5"), use that one. If there is no directive, use the plan's current stage: its topics, level and any format notes. If there is no plan, follow hard rule 9. Fill missing directive fields with the defaults in `references/test-directive.md`.
-2. **Build the structure profile.** From `data/reference/`, and from `data/past-exams/` when needed, write down: item types, number of items, points per item, total points, duration, instruction wording, and whether items have sub-parts (a), b), c)). If there is a `visionary` report, take topic weights and likely problem types from it as well.
+1. **Find the directive.** Find the live plan (see "Where things live") and read its `## Test directives` section. Use, in this order: the directive the user names ("the test for day 5", "T04"); the `directive` of today's schedule row if the student is running today's sessions; otherwise the first entry with `status: pending`. If there is no directive, use the plan's current stage: its topics, level and any format notes. If there is no plan, follow hard rule 9. Fill missing directive fields with the defaults in `references/test-directive.md`.
+2. **Build the structure profile.** From `data/reference/`, and from `data/past-exams/` when needed, write down: item types, number of items, points per item, total points, duration, instruction wording, and whether items have sub-parts (a), b), c)). If `output/analysis/<ce>/` has a `visionary` report (`predictions.csv`, `exam_blueprint.csv`), take topic weights and likely problem types from it as well.
 3. **Read the material** for the topics in the directive, plus the `priority_source` if there is one. Note the notation the course uses (for example $\ln$ vs $\log$, row vs column vectors, $f'(x)$ vs $\frac{df}{dx}$) and use the same notation.
 4. **Read the history.** Collect every fingerprint, the topics practiced and the open `mistakes`.
 5. **Write the blueprint.** Make a table with one row per item: number, topic, subskill, type (`written` / `mc`), points, source. Check the blueprint against hard rules 1–5. Tell the user the blueprint in one or two lines (for example *"4 written items, 100 pts: limits 40, chain rule 60, variety mode"*) and continue without waiting.
@@ -93,7 +200,7 @@ Check every rule before rendering. If one fails, fix the exam. Do not ship it wi
 11. **Record it:**
     - Write `meta.json` in the exam folder: blueprint, full worked solutions, the correct option for each MC item, a rubric for each written item and the fingerprints. See `references/history-schema.md`.
     - Append the exam to `output/exams/history.json` with `status: "ungraded"`. Create the file as `{"exams": []}` if it does not exist.
-    - In the plan, set the directive you used to `status: used` and add `exam_id: <id>`.
+    - In the live plan, set the directive you used to `status: used` and add `exam_id: <id>`. This is the only edit you ever make to a plan.
 12. **Hand it over.** Send `exam.pdf` to the user with one line covering the topics, format, mode and duration. Do not include solutions. Say that they can send their answers to have the exam graded.
 
 ## Grade mode
@@ -103,18 +210,28 @@ Check every rule before rendering. If one fails, fix the exam. Do not ship it wi
 3. **Grade each item:**
    - MC: full points or zero, unless the real exam's rules say otherwise (for example, a penalty for wrong answers).
    - Written: use the rubric in `meta.json` and give partial credit per correct step. A right method with an arithmetic slip loses only the points for that step. A right answer with no valid justification loses the justification points. Name the specific mistake.
-4. **Write the solution document.** Copy the template to `solution.html` in the same folder. Keep the solution blocks and fill each one with the full worked solution, the points earned out of the total, and a short comment on the student's answer. Render it to `solution.pdf` with the same script.
-5. **Update the history.** Set `status: "graded"` and fill in `score` (as a percentage), `item_results` and `mistakes`. Each mistake is `{topic, subskill, error_type}`, worded so it can be reused, for example `{"topic": "Derivatives", "subskill": "nested chain rule", "error_type": "drops the inner derivative"}`.
-6. **Report.** Send `solution.pdf` with a short summary: the score, the 1–3 weak points that matter most, and what to reinforce next. `plan-maker` reads these mistakes when it schedules the next directive. Do not edit the plan yourself in this mode.
+4. **Diagnose each mistake's cause** when the evidence allows it: `concept`, `method`, `execution`, `recall` or `time` (definitions in `references/history-schema.md`). A blank answer at the end of the exam is usually `time`; ask the student if you can't tell. Leave `cause` out rather than guess.
+5. **Write the solution document.** Copy the template to `solution.html` in the same folder. Keep the solution blocks and fill each one with the full worked solution, the points earned out of the total, and a short comment on the student's answer. Render it to `solution.pdf` with the same script.
+6. **Update the history.** Set `status: "graded"` and fill in `score` (as a percentage), `item_results` and `mistakes`. Each mistake is `{topic, subskill, error_type, item, cause?}`, worded so it can be reused, for example `{"topic": "Derivatives", "subskill": "nested chain rule", "error_type": "drops the inner derivative", "item": 2, "cause": "execution"}`.
+7. **Log the session if it was scheduled.** If the exam's directive appears in the `directive` column of a schedule row with no log row yet, append one row to `session_log.csv` for that `session_id`: `kind` from the row, `outcome` from the score (`pass` ≥ 75 %, `partial` 50–74 %, `fail` < 50 %), `gaps` = the mistakes' `subskill: error_type` phrases, `notes` = `exam <exam_id>, score <n>%`.
+8. **Report.** Send `solution.pdf` with a short summary: the score, the 1–3 weak points that matter most and their cause, and what to reinforce next. **End by telling the student to update the plan with plan-maker** ("actualizá el plan"): plan-maker turns these mistakes into `errors.csv` and replans the next days around them. Do not edit the plan yourself.
 
 ---
 
 ## When the user overrides the plan
 
-If the user asks for something the plan does not say ("give me a multiple-choice test only on eigenvalues"), do what they ask. That is level 1 of the hierarchy. Keep everything they did not mention from the lower sources: level, notation, duration and history. Record the exam in the history with `"directive": null` and `"override": "<what the user asked>"`. Do not mark any directive as used.
+If the user asks for an exam the plan does not say ("give me a multiple-choice test only on eigenvalues"), do what they ask. That is level 1 of the hierarchy. Keep everything they did not mention from the lower sources: level, notation, duration and history. Record the exam in the history with `"directive": null` and `"override": "<what the user asked>"`. Do not mark any directive as used.
+
+The same holds for study sessions: if the student wants to study something else today, do it, log it (as `adhoc` if it matches no schedule row), and remind them that the plan only changes when they update it with plan-maker.
 
 ## Mistakes to avoid
 
+- Explaining before the student has tried. Teaching here means retrieval and feedback, not lectures.
+- Opening a `review` by rereading notes or showing the proof before a `proof_recall`.
+- Giving the full solution at the first wrong step. Use the hint ladder in `references/teaching.md`.
+- Vague feedback ("check your algebra"). Name the step, why it is wrong and what the right move is.
+- Editing the schedule, reordering sessions or replanning yourself. That is plan-maker's job.
+- Writing gaps that can't be targeted later ("didn't understand derivatives").
 - Writing exams that are harder or easier than the real ones because a problem "seemed interesting". The level comes from the material, not from your taste.
 - Repeating a past setup with new numbers in `variety` mode.
 - Using multiple-choice distractors that nobody would pick. Each one must come from a real mistake.

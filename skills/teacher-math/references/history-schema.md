@@ -50,7 +50,8 @@ There are two files:
           "topic": "Derivatives: chain rule",
           "subskill": "nested chain rule",
           "error_type": "drops the inner derivative",
-          "item": 2
+          "item": 2,
+          "cause": "execution"
         }
       ]
     }
@@ -71,6 +72,17 @@ There are two files:
   - `"related rates, expanding circle area"`
 - `subskill` must be specific enough to target in reinforcement. `"integration"` is too broad; `"integration by parts, choosing u for log·polynomial"` is useful.
 - `error_type` describes the student's mistake in a reusable way: `"sign error when distributing the minus"`, `"forgets the constant of integration"`, `"wrong order in matrix product"`.
+- `cause` is optional. It says why the mistake happened, which decides how it is remedied. Leave it out when the answer doesn't show it.
+
+  | `cause` | Meaning | Example |
+  |---|---|---|
+  | `concept` | The underlying idea or definition is wrong. | Assumes every continuous function is differentiable. |
+  | `method` | The idea is understood, but the technique is chosen or set up wrongly. | Applies L'Hôpital to a limit that is not $0/0$ or $\infty/\infty$; picks $u = e^x$ in $\int x e^x dx$. |
+  | `execution` | Right method, slip while carrying it out. | Drops a minus sign in $-(x-3)$; forgets $2x$ in $\frac{d}{dx}\sin(x^2)$. |
+  | `recall` | A formula, definition, statement or proof step is forgotten or misremembered. | Writes $\frac{d}{dx}\arctan x = \frac{1}{1-x^2}$; leaves out a hypothesis of the Mean Value Theorem. |
+  | `time` | Ran out of time: blank or cut-off answer. | The last item is left blank. |
+
+  `plan-maker` reads `mistakes` (with `cause` when present) to build its `errors.csv` and replan.
 
 ## `meta.json`
 
