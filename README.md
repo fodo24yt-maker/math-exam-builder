@@ -2,7 +2,7 @@
 
 A Claude plugin that prepares you for math exams. You give it your material (syllabus, notes, past exams) and it builds a realistic study path: what to study, in what order, and how to practice it with exams that look like the real one.
 
-> **Status:** initial commit. Only the project structure and this README exist so far. The skills are not implemented yet.
+> **Status:** `exam-generator` is implemented ([usage guide](docs/exam-generator.md)). `visionary` and `plan-maker` are not implemented yet.
 
 ## The idea
 
@@ -43,8 +43,11 @@ The plan concentrates effort on the most important topics and schedules practica
 
 Generates exams that make sense for your course: based on the material you uploaded, the study plan, and the `visionary` analysis. The questions follow the style, difficulty and topic weighting expected on the real exam, and they focus on the part of the syllabus you are working on in the plan.
 
-- **Input:** your material, the current study plan, `visionary` output.
-- **Output:** a practice exam (and its solutions).
+The study plan leads. It requests each exam through a **test directive** that sets the topics, the mode (`variety`, `reinforce` or `mock`) and, optionally, a different format (only open-ended, only multiple choice, one topic in depth). The generator keeps a history of every exam so `variety` exams never repeat a setup. It can also grade your answers and record your mistakes by topic, which feeds back into the plan.
+
+- **Input:** your material, the reference exam, the current study plan (and its test directives), `visionary` output, the exam history.
+- **Output:** a practice exam PDF without solutions. After grading: a solutions PDF and an updated history.
+- **Details:** [docs/exam-generator.md](docs/exam-generator.md). Directive format: [test-directive.md](skills/exam-generator/references/test-directive.md).
 
 ## How they fit together
 
@@ -60,11 +63,13 @@ Generates exams that make sense for your course: based on the material you uploa
                    ┌─────────────┐
                    │ plan-maker  │  day-by-day study plan
                    └──────┬──────┘
-                          │ topics + schedule
+                          │ test directives (topics, mode, format)
                           ▼
                    ┌────────────────┐
-                   │ exam-generator │  practice exams
-                   └────────────────┘
+                   │ exam-generator │  practice exams + grading
+                   └───────┬────────┘
+                           │ mistakes by topic (history.json)
+                           └──────────► back to plan-maker
 ```
 
 `visionary` also feeds `exam-generator` directly so the generated exams mirror the probable real exam.
@@ -81,11 +86,12 @@ math-exam-builder/
 ├── data/                  # Your input material
 │   ├── syllabus/          # Course syllabus / official topic list
 │   ├── notes/             # Class notes, books, summaries
-│   └── past-exams/        # Previous exams (the most valuable input)
+│   ├── past-exams/        # Previous exams (the most valuable input)
+│   └── reference/         # The exam whose structure the real one will follow
 ├── output/                # Everything the skills produce
 │   ├── analysis/          # visionary reports
 │   ├── plans/             # study plans
-│   └── exams/             # generated exams and solutions
+│   └── exams/             # generated exams, solutions and history.json
 ├── docs/                  # Design notes and documentation
 ├── LICENSE
 └── README.md
@@ -98,9 +104,9 @@ Empty folders contain a `.gitkeep` file so Git tracks them; it can be deleted on
 - [x] Project structure and README
 - [ ] `visionary` skill
 - [ ] `plan-maker` skill
-- [ ] `exam-generator` skill
-- [ ] Plugin manifest (`.claude-plugin/plugin.json`)
-- [ ] Usage guide and examples in `docs/`
+- [x] `exam-generator` skill
+- [x] Plugin manifest (`.claude-plugin/plugin.json`)
+- [ ] Usage guide and examples in `docs/` (`exam-generator` done)
 
 ## License
 
