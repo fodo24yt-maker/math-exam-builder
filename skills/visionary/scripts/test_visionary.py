@@ -197,6 +197,25 @@ class VisionaryTests(unittest.TestCase):
         self.assertNotIn("SERIES", ids)
         self.assertIn("LIM_EPS", ids)
 
+    def test_blueprint_keeps_the_most_probable_items(self):
+        with open(os.path.join(self.out, "exam_blueprint.csv"), newline="", encoding="utf-8") as f:
+            bp = list(csv.DictReader(f))
+        ids = {r["item_id"] for r in bp if r["item_id"]}
+        ranked = sorted((r for r in self.rows.values()
+                         if r["teacher_statement"] != "out" and r["is_proof"] != "yes"),
+                        key=lambda r: -float(r["p_final"]))
+        n_open = sum(1 for r in bp if r["is_proof"] != "yes")
+        top = {r["item_id"] for r in ranked[:n_open]}
+        self.assertEqual(top - ids, set())     # no likely item left out for a less likely one
+
+    def test_csv_with_unquoted_comma_gives_a_clear_error(self):
+        bad = os.path.join(self.dir, "bad.csv")
+        with open(bad, "w", encoding="utf-8") as f:
+            f.write("a,b\n1,2,3\n")
+        with self.assertRaises(SystemExit) as cm:
+            V.read_csv(bad)
+        self.assertIn("double quotes", str(cm.exception))
+
     def test_few_sittings_skips_backtest(self):
         d = V.Data(V.read_csv(self.bank), [], [], {"P1": 1.0})
         for sid in list(d.sittings)[:-3]:

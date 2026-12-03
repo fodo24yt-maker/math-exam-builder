@@ -3,7 +3,12 @@
   Exam / solution template for the teacher-math skill.
 
   HOW TO FILL IT
-  - Replace every {{PLACEHOLDER}} in the header.
+  - Replace every {{PLACEHOLDER}} in the header, and translate the fixed labels
+    (Date, Duration, minutes, Total, points, Name, ID, Instructions, Worked solutions)
+    into the exam's language.
+  - Copy the real exam's conventions: option letters (class="options upper" gives
+    A) B) C) D)), an answer grid for mc items (see "mc-grid" below) and any table the
+    real exam prints in its header (for example a table of trig values).
   - Write math with KaTeX delimiters: $...$ inline, $$...$$ display.
     Escape nothing special: write \frac, \int, \lim as usual.
   - Add one <section class="item"> per item (copy the examples below and delete them).
@@ -94,6 +99,11 @@
     content: counter(opt, lower-alpha) ")";
     position: absolute; left: 0; font-weight: bold;
   }
+  ol.options.upper > li::before { content: counter(opt, upper-alpha) ")"; }
+  table.mc-grid { border-collapse: collapse; margin: 6px 0 14px 0; }
+  table.mc-grid th, table.mc-grid td { border: 1px solid #555; padding: 4px 10px; min-width: 2.6cm; font-size: 10pt; }
+  table.mc-grid td { height: 0.9cm; }
+  h2.section { font-size: 12.5pt; margin: 18px 0 6px 0; border-bottom: 1px solid #999; }
   .answer-space {
     height: 5cm;
     border: 1px solid #bbb;
@@ -138,6 +148,11 @@
     <li>For multiple-choice questions, mark exactly one option.</li>
   </ul>
 </div>
+
+<!-- OPTIONAL, when the real exam has an answer grid for its mc items (one column per item):
+<h2 class="section">Multiple-choice answers</h2>
+<table class="mc-grid"><tr><th>Question 1</th><th>Question 2</th></tr><tr><td></td><td></td></tr></table>
+-->
 
 <main>
 

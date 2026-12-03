@@ -99,12 +99,22 @@ def fnum(v, default=0.0) -> float:
         return default
 
 
+BRIER_MARGIN = 0.002   # a Brier gain smaller than this is a tie
+BSS_MARGIN = 0.01      # skill vs the base rate below this is a tie: no real edge
+
+
 def read_csv(path):
     if not path or not os.path.exists(path):
         return []
+    rows = []
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{(k or "").strip(): (v or "").strip() for k, v in row.items()}
-                for row in csv.DictReader(f)]
+        for row in csv.DictReader(f):
+            if None in row:   # more fields than the header: an unquoted comma
+                sys.exit(f"{os.path.basename(path)} line {len(rows) + 2}: more fields than the "
+                         "header. Wrap fields that contain commas in double quotes "
+                         "(\"a, b\"), or use ';' inside them.")
+            rows.append({(k or "").strip(): (v or "").strip() for k, v in row.items()})
+    return rows
 
 
 def write_csv(path, rows, columns):
@@ -546,10 +556,13 @@ def trend_of(seq):
     return "up" if d >= 0.25 else "down" if d <= -0.25 else "stable"
 
 
-def confidence_of(n_eligible, width, has_backtest):
+def confidence_of(n_eligible, width, has_backtest, beats_base=True):
+    """has_backtest: a backtest ran. beats_base: its honest (blind / walk-forward) Brier skill
+    against the base rate is positive. A model that doesn't beat "always predict the item's
+    historical rate" has not earned `high` confidence, however narrow its intervals."""
     if not has_backtest or n_eligible < 4 or width > 0.5:
         return "low"
-    if n_eligible >= 6 and width <= 0.35:
+    if n_eligible >= 6 and width <= 0.35 and beats_base:
         return "high"
     return "medium"
 
@@ -637,7 +650,11 @@ def build_rationale(r, row, lang):
         parts.append(t["others"].format(src=row["other_sources_seen"].replace(";", ", ")))
     if row["signal"] in t["pattern"] and row["signal"] not in {"never_asked"}:
         parts.append(t["pattern"][row["signal"]])
-    if r["state"] is not None and abs(r["p_markov"] - r["p_base"]) >= 0.12:
+    # A rotation claim needs a history to rotate: never-asked items or 2-3 sittings would
+    # turn one absent->absent step into "it usually stays out".
+    # p_dyn is p_markov mixed in with weight lambda: with lambda = 0 there is no rotation claim
+    if (r["state"] is not None and abs(r["p_dyn"] - r["p_base"]) >= 0.06
+            and row["appearances"] > 0 and n >= 4):
         up = r["p_markov"] > r["p_base"]
         key = {(0, True): "markov_back", (0, False): "markov_stays_out",
                (1, True): "markov_repeats", (1, False): "markov_no_repeat"}[(r["state"], up)]
@@ -675,7 +692,7 @@ PRED_COLUMNS = [
 ]
 
 
-def build_rows(data, results, train, seed, has_backtest, lang):
+def build_rows(data, results, train, seed, has_backtest, lang, beats_base=True):
     rows = []
     all_points = [p for s in train for p in s.items.values()]
     median_pts = statistics.median(all_points) if all_points else 0.0
@@ -700,7 +717,7 @@ def build_rows(data, results, train, seed, has_backtest, lang):
                 lo_f, hi_f = min(lo_f, r["p_final"]), r["p_final"]
         topic_new = bool(data.scope.get(it.topic, {}).get("added_in"))
         signal = pattern_signal(seq, topic_new)
-        conf = confidence_of(len(seq), hi - lo, has_backtest)
+        conf = confidence_of(len(seq), hi - lo, has_backtest, beats_base)
         sig = r["signal"]
         course = []
         if sig:
@@ -743,44 +760,72 @@ def build_rows(data, results, train, seed, has_backtest, lang):
     return rows
 
 
-def build_blueprint(rows, data, train):
-    """Most probable exam: slots of the latest sitting filled greedily by p * slot affinity."""
+def build_blueprint(rows, data, train, template=""):
+    """Most probable exam: the structure of one sitting (the latest primary one, or `template`),
+    filled with the most probable items. The items are chosen first (top p_final, with one proof
+    per proof slot of the template), then placed where they usually go (section, then q_no)."""
     prim = [s for s in train if data.is_primary(s)]
     if not prim:
-        return []
-    latest = prim[-1]
+        return [], ""
+    base = next((s for s in prim if s.sid == template), None) if template else None
+    if template and base is None:
+        data.warnings.append(f"--blueprint-sitting {template} is not a primary sitting; "
+                             "using the latest one")
+    base = base or prim[-1]
+    item_at = defaultdict(list)
+    for iid in base.items:
+        item_at[(base.q_of.get(iid, ""), base.section_of.get(iid, ""))].append(iid)
     slots, seen = [], set()
-    for q, sec, pts in latest.slots:
+    for q, sec, pts in base.slots:
         key = (q, sec)
         if key in seen:
             continue
         seen.add(key)
         slots.append({"q_no": q, "section": sec,
-                      "points": sum(p for qq, ss, p in latest.slots if (qq, ss) == key)})
-    hist_q = defaultdict(Counter)
+                      "points": sum(p for qq, ss, p in base.slots if (qq, ss) == key),
+                      "proof": any(data.items[i].is_proof for i in item_at[key])})
+    h_sec, h_q = defaultdict(Counter), defaultdict(Counter)
     for s in prim:
-        for iid, q in s.q_of.items():
-            hist_q[iid][q] += 1
-    cand = [r for r in rows if r["teacher_statement"] != "out" and r["p_final"] >= 0.05]
-    pairs = []
-    for si, sl in enumerate(slots):
-        for r in cand:
-            h = hist_q[r["item_id"]]
-            tot = sum(h.values())
-            aff = (h[sl["q_no"]] + 0.5) / (tot + 0.5 * len(slots)) if tot else 1 / len(slots)
-            pairs.append((r["p_final"] * aff, si, r))
-    pairs.sort(key=lambda t: -t[0])
+        for iid in s.items:
+            sec = s.section_of.get(iid, "")
+            h_sec[iid][sec] += 1
+            h_q[iid][(sec, s.q_of.get(iid, ""))] += 1
+    n_sec = Counter(sl["section"] for sl in slots)
+
+    def aff(r, sl):
+        tot = sum(h_sec[r["item_id"]].values())
+        if not tot:
+            return 1.0 / len(slots)
+        a_sec = (h_sec[r["item_id"]][sl["section"]] + 0.5) / (tot + 0.5 * len(n_sec))
+        a_q = (h_q[r["item_id"]][(sl["section"], sl["q_no"])] + 0.5) / (tot + 0.5 * len(slots))
+        return 0.7 * a_sec + 0.3 * a_q
+
+    cand = sorted((r for r in rows if r["teacher_statement"] != "out" and r["p_final"] >= 0.05),
+                  key=lambda r: -r["p_final"])
+    is_proof = lambda r: r["is_proof"] in ("yes", True)
+    n_proof = sum(1 for sl in slots if sl["proof"])
+    picked = [r for r in cand if is_proof(r)][:n_proof]
+    picked += [r for r in cand if not is_proof(r)][:len(slots) - len(picked)]
+    pairs = sorted(((aff(r, sl), r["p_final"], si, r) for si, sl in enumerate(slots)
+                    for r in picked if is_proof(r) == sl["proof"] or not n_proof),
+                   key=lambda t: (-t[0], -t[1]))
     used_s, used_i, chosen = set(), set(), {}
-    for score, si, r in pairs:
+    for _, _, si, r in pairs:
         if si in used_s or r["item_id"] in used_i:
             continue
         chosen[si] = r
         used_s.add(si)
         used_i.add(r["item_id"])
+    left = [r for r in picked if r["item_id"] not in used_i]     # no slot of their kind left
+    for si in range(len(slots)):
+        if si not in chosen and left:
+            chosen[si] = left.pop(0)
+            used_i.add(chosen[si]["item_id"])
     out = []
     for si, sl in enumerate(slots):
         r = chosen.get(si)
-        alts = [x for _, sj, x in pairs if sj == si and x["item_id"] not in used_i][:2]
+        alts = sorted((x for x in cand if x["item_id"] not in used_i),
+                      key=lambda x: -x["p_final"] * aff(x, sl))[:2]
         out.append({
             "q_no": sl["q_no"], "section": sl["section"], "points": sl["points"],
             "item_id": r["item_id"] if r else "", "topic": r["topic"] if r else "",
@@ -788,7 +833,7 @@ def build_blueprint(rows, data, train):
             "is_proof": r["is_proof"] if r else "", "p_final": r["p_final"] if r else "",
             "alternatives": ";".join(f"{x['item_id']}({x['p_final']})" for x in alts),
         })
-    return out
+    return out, base.sid
 
 
 def topic_weights(data, train):
@@ -940,6 +985,17 @@ def run_backtest(data, base_params, current_setter="", holdouts=None):
 
     blind_rows = [p["blind_default"] for p in per_holdout]
     wf_rows = [p["walk_forward"] for p in per_holdout]
+    # Tuned parameters only replace the defaults when there is more than one hold-out and
+    # tuning helped out of sample (walk-forward no worse than blind). With one hold-out the
+    # "best" parameters are fitted to a single exam and swing the whole table.
+    b_blind = statistics.fmean(r["brier"] for r in blind_rows)
+    b_wf = statistics.fmean(r["brier"] for r in wf_rows)
+    if len(tests) < 2:
+        chosen, reason = dict(base_params), "defaults: only one hold-out, tuning would fit a single exam"
+    elif b_wf < b_blind - BRIER_MARGIN:
+        chosen, reason = best, "tuned: walk-forward Brier better than blind"
+    else:
+        chosen, reason = dict(base_params), "defaults: tuning did not clearly help out of sample (walk-forward not better than blind)"
     keys = ["brier", "logloss", "brier_base_rate", "brier_repeat_last", "bss_vs_base_rate",
             "bss_vs_repeat_last", "type_hit_pct_points", "topic_coverage_pct_points"]
     return {
@@ -955,7 +1011,8 @@ def run_backtest(data, base_params, current_setter="", holdouts=None):
         "per_holdout": per_holdout,
         "calibration_blind": calibration(all_pairs_blind),
         "calibration_walk_forward": calibration(all_pairs_wf),
-        "params": {**best},
+        "params": {**chosen},
+        "params_reason": reason,
         "note": ("blind_default and walk_forward are honest estimates; tuned_in_sample chose "
                  "its parameters on the same holdouts and is optimistic. The backtest scores "
                  "the history model only: course signals of past terms are not available."),
@@ -994,7 +1051,8 @@ def backtest_markdown(bt):
     for c in bt["calibration_blind"]:
         L.append(f"| {c['bin']} | {c['count']} | {c['mean_predicted']} | {c['observed_rate']} |")
     L += ["", f"Parameters chosen for the prediction: gamma={bt['params']['gamma']}, "
-          f"lambda_markov={bt['params']['lambda_markov']}.", "", bt["note"], "",
+          f"lambda_markov={bt['params']['lambda_markov']} ({bt.get('params_reason', '')}).", "",
+          bt["note"], "",
           "## Diagnosis of misses (fill in by hand)", "",
           "- <one line per miss: syllabus change / new topic / rotation / recency / "
           "pattern change / professor change / type too narrow or too broad>", ""]
@@ -1087,6 +1145,11 @@ def cmd_predict(args):
         if args.lambda_markov is None:
             params["lambda_markov"] = bt["params"]["lambda_markov"]
     has_bt = bool(bt and bt.get("status") == "done")
+    beats_base = True
+    if has_bt:
+        summ = bt.get("summary", {})
+        skills = [summ.get(k, {}).get("bss_vs_base_rate") for k in ("blind_default", "walk_forward")]
+        beats_base = any(x is not None and x > BSS_MARGIN for x in skills)
     train = data.ordered_sittings()
     exam_date = args.exam_date or _date.today().isoformat()
     # candidates: items asked in this evaluation (or the --also ones) + items from course signals
@@ -1096,8 +1159,8 @@ def cmd_predict(args):
                       and data.eligible(data.items[iid].topic, exam_date))
     excluded = sorted(known - set(universe))
     res, info = predict_items(data, train, universe, params, data.signals, args.current_setter)
-    rows = build_rows(data, res, train, args.seed, has_bt, args.lang)
-    blueprint = build_blueprint(rows, data, train)
+    rows = build_rows(data, res, train, args.seed, has_bt, args.lang, beats_base)
+    blueprint, bp_from = build_blueprint(rows, data, train, args.blueprint_sitting)
     tw, tw_cols = topic_weights(data, train)
     os.makedirs(args.out, exist_ok=True)
     write_csv(os.path.join(args.out, "predictions.csv"), rows, PRED_COLUMNS)
@@ -1109,6 +1172,10 @@ def cmd_predict(args):
     warnings = list(data.warnings)
     if not has_bt:
         warnings.append("No backtest: predictions are low confidence.")
+    elif not beats_base:
+        warnings.append("The honest backtest does not beat the base-rate baseline (each item's "
+                        "historical frequency): confidence is capped at medium. Present the "
+                        "ranking as 'what has been asked most', not as a sharper forecast.")
     n_prim = len(data.primary_sittings())
     if n_prim < 5:
         warnings.append(f"Only {n_prim} primary past sittings: wide intervals, treat as indicative.")
@@ -1166,6 +1233,8 @@ def main(argv=None):
         p.add_argument("--course", default="")
         p.add_argument("--institution", default="")
         p.add_argument("--exam-date", default="", help="YYYY-MM-DD of the upcoming exam")
+        p.add_argument("--blueprint-sitting", default="",
+                       help="sitting whose structure the blueprint copies (default: the latest)")
     args = ap.parse_args(argv)
     return {"validate": cmd_validate, "backtest": cmd_backtest, "predict": cmd_predict}[args.cmd](args)
 

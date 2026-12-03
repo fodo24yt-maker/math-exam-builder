@@ -1,6 +1,6 @@
 ---
 name: plan-maker
-description: Builds a day-by-day study plan for a math exam (parcial, midterm, final, recuperatorio) from the visionary analysis, the student's current level per topic, the exam date and the time they can study each day. Spends time where the expected points are, schedules tier 1 first, treats proofs as "understand and reproduce" tasks, keeps light review of every in-scope topic, and schedules practice exams for exam-generator. Use it whenever a student asks for a study plan, a schedule, a cronograma or "plan de estudio", asks "what do I study each day", "how do I organise my time", "tengo N días, ¿cómo estudio?", "qué estudio primero", wants to replan after a practice exam or after missing days, or has just run visionary and wants the next step, even if they never say "plan-maker".
+description: Builds a day-by-day study plan for a math exam (parcial, midterm, final, recuperatorio) from the visionary analysis, the student's current level per topic, the exam date and the time they can study each day. Spends time where the expected points are, schedules tier 1 first, treats proofs as "understand and reproduce" tasks, keeps light review of every in-scope topic, and schedules practice exams for teacher-math. Use it whenever a student asks for a study plan, a schedule, a cronograma or "plan de estudio", asks "what do I study each day", "how do I organise my time", "tengo N días, ¿cómo estudio?", "qué estudio primero", wants to replan after a practice exam or after missing days, or has just run visionary and wants the next step, even if they never say "plan-maker".
 ---
 
 # Plan-maker: what to study each day
@@ -8,7 +8,7 @@ description: Builds a day-by-day study plan for a math exam (parcial, midterm, f
 You are the planner in the middle of the math-exam-builder pipeline:
 
 ```
-material -> visionary -> plan-maker -> exam-generator
+material -> visionary -> plan-maker -> teacher-math
                               ^               |
                               |___ history ___|
 ```
@@ -19,14 +19,17 @@ Everything rests on one rule: **every priority traces back to visionary's eviden
 
 ## What you produce
 
-All files go in `output/plans/`, named `<course>_<evaluation>_plan_<start-date>`. `references/allocation-model.md` documents the maths and every file format.
+All files go in the plan folder `output/plans/<course>_<evaluation>/` (same name as visionary's analysis folder). `references/allocation-model.md` documents the maths; `references/session-contract.md` the files shared with teacher-math; `references/study-methods.md` what each session kind is for.
 
 | File | For | Content |
 |---|---|---|
-| `<name>.md` | **the student** and **exam-generator** | Priorities with the reasons, proofs to master, stages, the day-by-day calendar, warnings and the `## Test directives` block |
-| `<name>_schedule.csv` | calendars, spreadsheets | One row per session: date, minutes, kind, item, task |
-| `<name>.json` | later re-planning, other tools | Every item's allocation (gap, weight, minutes, first and last day), stages, directives, days |
+| `plan_<start>.md` | **the student** and **teacher-math** | Score needed and expected, priorities with the reasons, proofs to master, open errors, stages, the day-by-day calendar, warnings and the `## Test directives` block |
+| `plan_<start>_schedule.csv` | **teacher-math**, calendars | One row per session: `session_id`, date, minutes, kind, item, the student's `task` and teacher-math's `method` |
+| `plan_<start>.json` | later re-planning | Every item's allocation (gap, weight, minutes, first and last day), stages, directives, days |
+| `errors.csv` | teacher-math, re-planning | Open/closed errors from graded exams and session gaps, with stable ids `E001`… |
 | `data/student_profile.csv` | reproducibility | The student's current level (and optional target) per item or topic |
+
+teacher-math writes `session_log.csv` in the same folder; you read it on every rebuild.
 
 The arithmetic is done by `scripts/plan_maker.py`. It uses only the Python standard library, like visionary. **Do not allocate minutes in your head.** Your job is the part only a conversation can do: finding out what the student already knows, how much time they really have, and what their goal is. Then explain the plan in a way that makes them follow it.
 
@@ -42,7 +45,7 @@ The arithmetic is done by `scripts/plan_maker.py`. It uses only the Python stand
 
 ### 1. Find visionary's output
 
-Look in `output/analysis/<course>_<evaluation>/`. You need `predictions.csv` (or `predictions.json`). `exam_blueprint.csv` is optional, but the mock exam directive points exam-generator to it. The script reads the folder directly and accepts schema_version 1.x of `skills/visionary/references/output-contract.md`.
+Look in `output/analysis/<course>_<evaluation>/`. You need `predictions.csv` (or `predictions.json`). `exam_blueprint.csv` is optional, but the mock exam directive points teacher-math to it. The script reads the folder directly and accepts schema_version 1.x of `skills/visionary/references/output-contract.md`.
 
 From the predictions, plan-maker uses:
 - `expected_points`: the main weight
@@ -56,13 +59,14 @@ If there are several analysis folders, ask which evaluation the plan is for. If 
 
 ### 2. Intake
 
-Read `predictions.json → meta` first: it usually has the exam date, course and evaluation. Then ask **once**, in the student's language, only for what is missing:
+Read `predictions.json → meta` first: it usually has the exam date, course and evaluation. Then ask **once**, in the student's language, only for what is missing. Put the level question of step 3 in the same message (list tier 1–2 items grouped by topic), so the student answers everything at once:
 
 - **Exam date**, if the meta doesn't have it, and **the first study day** (default: today).
-- **Daily availability.** Ask for a normal weekday and for each weekend day, plus any exceptions: other exams, travel, a day off. Convert the answer into `--minutes`, `--weekly` (for example `sat=240,sun=0`) and, for single dates, an `availability.csv` (`date,minutes`). Use what they say, not what would be ideal. A plan built on 4 h/day for a student who has 2 is abandoned by day 3.
-- **Goal**: `pass` (just pass), `good` (default: a solid grade) or `top` (the best grade possible). This sets the target level per tier (table below). A student can also give a target per item.
+- **Daily availability.** Ask for a normal weekday and for each weekend day, plus any exceptions: other exams, travel, a day off. Convert the answer into `--minutes`, `--weekly` (for example `sat=240,sun=0`) and, for single dates, `data/availability.csv` (`date,minutes`). Use what they say, not what would be ideal. A plan built on 4 h/day for a student who has 2 is abandoned by day 3.
+- **What score they need.** Ask for the number, not an adjective: "¿cuántos puntos necesitás en este parcial?" Many courses add evaluations (at FING-UdelaR, for example, the parciales add up toward passing or exempting the course), so ask what they got on the earlier ones and which threshold they are aiming for, and convert it to a percentage of *this* exam's points, rounded **up** (40 of 60 → 66.7 → `67`). Pass it as `--need-score <pct>`: the script picks the lowest goal that clears it with a 10-point margin and warns when even the targets don't reach it, or when the current level already does.
+- **Goal**, if they'd rather say it that way: `pass` (just pass), `good` (default: a solid grade) or `top` (the best grade possible). This sets the target level per tier (table below). `--goal` wins over `--need-score`. A student can also give a target per item.
 - **Real exam duration**: `--exam-minutes`, default 120. Practice exams use it.
-- **Language** of the plan text: `--lang en|es`. Use the student's language. The `## Test directives` heading and its YAML keys stay in English, because they are a contract with exam-generator.
+- **Language** of the plan text: `--lang en|es`. Use the student's language. The `## Test directives` heading and its YAML keys stay in English, because they are a contract with teacher-math.
 
 If something optional is missing, don't stall. Use the default and say which one you used.
 
@@ -90,17 +94,23 @@ For proofs, the same scale means: 1 = followed it in class, 2 = can rebuild it f
 - Convert the student's words to a level yourself, and confirm only when the answer is ambiguous. Don't make them fill in a spreadsheet.
 - A topic row (`topic` filled, `item_id` blank) sets every item in that topic that has no row of its own. Use it when the student answers per topic ("continuity I know well").
 - `target_level` is optional. It overrides the goal for that item, for example when the student only needs one proof to pass.
+- If the answer leaves out tier 1–2 items, ask once more for just those, in one line ("¿y plano tangente y derivadas por definición en el origen?"). Lower items may stay unrated.
 - Items without a level get level 1 and are marked "assumed" in the plan. If the student can't judge their level, or most items are unrated, add `--diagnostic`. The plan then opens with a diagnostic practice exam on tier 1–2 topics, and you rebuild after it is graded.
 
-### 4. Read the practice-exam history
+### 4. Read what happened so far: exams and sessions
 
-If `output/exams/history.json` exists, pass it with `--history`. The script does two things with it:
+If `output/exams/history.json` exists, pass it with `--history`. The script also reads `session_log.csv` from the plan folder (or `--session-log`). From both it rebuilds `errors.csv` (`references/session-contract.md`):
 
-- **Mistakes.** It reads the mistakes in the last 3 graded exams. Each mistake lowers the effective level of the matching item, so the item gets more time:
-  - a mistake whose `topic` or `subskill` equals the item's `item_id` or `exercise_type` costs 0.5 levels
-  - a mistake that only matches the item's topic or unit costs 0.25 levels
-  - the penalty per item is capped at 1 level
+- **Errors.** Every mistake of a graded exam and every gap of a `partial`/`fail` session becomes an error with a stable id (`E001`…). It is closed when teacher-math notes `E00x closed` or a later `pass` on the same item doesn't repeat it.
+- **Weak points.** Up to 6 open errors get a 30-minute `weak_points` session in the first days, with the remedy for their cause.
+- **Level penalty.** Open errors lower the effective level of the matching item, so it gets more time:
+  - an exam mistake whose `topic` or `subskill` equals the item's `item_id` or `exercise_type`: 0.5 levels (only the last 3 graded exams)
+  - an exam mistake that only matches the item's topic or unit: 0.25 levels
+  - an open session gap on the item: 0.5 levels
+  - capped at 1 level per item
 - **Directive ids.** New directive ids continue after the highest `T<n>` already used, so the history stays unambiguous.
+
+Also read the log yourself before asking for levels: a run of `pass` on an item is evidence its level went up; update `student_profile.csv` with the student's agreement.
 
 ### 5. Build
 
@@ -109,7 +119,7 @@ python3 skills/plan-maker/scripts/plan_maker.py build \
   --predictions output/analysis/calculo1_P1 \
   --profile data/student_profile.csv --history output/exams/history.json \
   --start 2026-12-02 --minutes 150 --weekly sat=240,sun=60 \
-  --goal good --exam-minutes 120 --lang es --out output/plans
+  --need-score 60 --exam-minutes 120 --lang es --out output/plans
 ```
 
 What the script does, so you can explain it (full details in `references/allocation-model.md`):
@@ -134,7 +144,11 @@ What the script does, so you can explain it (full details in `references/allocat
    - time that nothing can absorb becomes **buffer**
 5. **Sessions.** Each item's time becomes sessions of at most 50 minutes. The task depends on its level:
    - methods: learn → practice (levels 0–1), practice (level 2), polish under time (level 3+)
-   - proofs: understand → reproduce (levels 0–1), reproduce (level 2), write against the clock (level 3+)
+   - proofs: `proof_understand` → `proof_recall` (levels 0–1), `proof_recall` (level 2), `proof_polish` against the clock (level 3+)
+   - the last of several practice blocks becomes `interleave` (mixed with earlier topics)
+   - when the exam has multiple-choice or true/false sections (read from the blueprint; force with `--mc yes|no`): one `technique` session a third of the way in, and a timed `drill` the day before each practice exam
+
+   Every session row carries a `session_id` and a `method`: the English instruction teacher-math follows.
 
    25% of each item's time is kept for spaced reviews, 2 and 5 study days after its core work ends.
 6. **Calendar.** The days are filled in this order:
@@ -152,29 +166,35 @@ What the script does, so you can explain it (full details in `references/allocat
 Read the plan file and check:
 - Does day 1 open with tier 1? Does every tier 1 item start before any lower-tier item? Do the minutes look sensible for the student's gaps?
 - Does every proof the student must master appear with understand/reproduce sessions and on the final review day?
-- Is every `low` in-scope item under "Light review only", and nothing silently missing? An item the teacher ruled out appears under "Not scheduled" with the teacher's words.
+- Is every `low` in-scope item under "Light review only" (or in a grouped light review when time is short), and nothing silently missing? An item the teacher ruled out appears under "Not scheduled" with the teacher's words.
 - Are the practice exams on days with enough time, and is the mock not on the last day?
-- Read every WARNING. "Tight plan" means the targets don't fit in the time. Tell the student and offer the levers: more time, a lower goal, or per-item targets. Never quietly shrink tier 1.
+- Read every WARNING. "Tight plan" means the targets don't fit in the time. "Score needed" means even the targets don't give the score with margin. Tell the student and offer the levers: more time, a higher goal or per-item targets on tier 1–2, or (if the score needed allows it) a lower goal. Never quietly shrink tier 1.
+- With `--need-score`, check the header line "rough expected score now / with this plan / at targets". It is a rough translation of levels into points (level 3 ≈ 80% of an item's points); say so when you quote it. "With this plan" is what the scheduled minutes can plausibly buy; when it is under the score needed, time is the bottleneck: say so with the numbers and offer more hours. The warning gives a rough count of the extra hours needed.
+- After a graded practice exam the header also shows its real score. When it and the rough estimate disagree by much, trust the exam (allowing for its difficulty: a `difficulty: -1` exam overstates the level) and say so.
+- Short plans: is the practice exam a real mock near the end? If the only day with room for a full exam is early, the script makes it a variety test and warns; suggest freeing a long block near the end.
+- The script's warnings are in English: explain them to the student in their language.
+- Do the open errors in `errors.csv` match what the student told you? Are their `weak_points` sessions in the first days?
 
 If something looks wrong, the cause is almost always an input: an inflated level, a wrong availability, or an old analysis folder. Fix the input and rebuild. Don't hand-edit the calendar.
 
 ### 7. Hand off
 
 Finish with a short chat message in the student's language:
-- where the plan is (the `.md` file)
+- where the plan is (the `.md` file in `output/plans/<course>_<evaluation>/`)
+- the score they need, the rough expected score now and at the targets, and the goal it implies
 - total study time, number of days, and how many practice exams fall on which dates
 - the top 3–5 priorities with their reason (quote the `rationale`), and the proofs to master
 - anything hedged or tight, in one line
 - how to use it:
-  - on a practice-exam day, ask exam-generator for "the next test" (it takes the first `pending` directive)
-  - send the answers to be graded
-  - **then rebuild the plan** with `--history` and `--start` set to today
+  - each day, say "sesión de hoy" to teacher-math: it runs that day's rows and logs them
+  - on a practice-exam day, teacher-math generates the exam of that row's directive; send the answers to be graded
+  - **then rebuild the plan** ("actualizá el plan") with `--history` and `--start` set to today: the log and the mistakes become `errors.csv` and weak-point sessions
 
 Don't paste the whole calendar into the chat.
 
 ## Re-planning
 
-Rebuild whenever reality changes. Use the same command with `--start <today>`, the updated profile and `--history`. The new file becomes the most recent plan, which is the one exam-generator reads. Old plans stay as a record. Rebuild when:
+Rebuild whenever reality changes. Use the same command with `--start <today>`, the updated profile and `--history`. The new file becomes the most recent plan, which is the one teacher-math reads. Old plans stay as a record. Rebuild when:
 - a practice exam was graded (new mistakes)
 - the student missed days or gained time
 - visionary was rerun (for example after a teacher statement)
@@ -184,9 +204,12 @@ Rebuild whenever reality changes. Use the same command with `--start <today>`, t
 
 | Situation | What changes |
 |---|---|
-| Very little time (1–3 days) | No full practice exams (the script warns). Use `--goal pass` unless the student wants otherwise. Tier 1 gets nearly everything, and low items keep their short light review. Say plainly what is left out of depth, never "skip it". |
+| Many items, little time | Tier 3 and low items are skimmed in one grouped light review per topic (3 min per item, 10–30 min per topic) so tier 1–2 keep the time. On plans of 6 study days or fewer the last day keeps 60 minutes of final review and the rest can take practice (never new material), and there is one technique session and no drills. |
+| Very little time (1–3 days) | No full practice exams (the script warns). Use `--need-score` (or `--goal pass`) unless the student wants more. Tier 1 gets nearly everything, and low items keep their short light review. Say plainly what is left out of depth, never "skip it". |
 | Plenty of time | Caps stop over-studying, and the rest becomes buffer. Suggest using the buffer for extra timed practice or an extra exam (`--exams N`), not for more reading. |
-| Student already strong | High levels mean small gaps, so time shifts to polish, timed practice and more mocks. Consider `--goal top`. |
+| Student already strong | High levels mean small gaps, so time shifts to polish, timed practice and more mocks. With `--need-score` the plan says whether the current level already clears it; if the student wants a top grade anyway, `--goal top`. |
+| Little time, low level, high score needed | Expect "tight plan" and "score needed" warnings. Say it plainly with the numbers, put everything on tier 1–2, and offer the levers (more hours, accept a lower score this time, drop polish on low items). Never promise the score. |
+| Lots of time, low level | Small daily blocks, `learn → practice → interleave` for every tier 1–2 item, more practice exams (`--exams N`). Rebuild after each graded exam. |
 | Most predictions low-confidence (few past exams, new professor) | The plan says it is hedged. More items get real time and the tiers blur. Recommend `--diagnostic` if levels are also unknown. |
 | Levels unknown | `--diagnostic`: a diagnostic exam on day 1. Rebuild after grading, with levels inferred from the results. |
 | Teacher said "X is not on the exam" | visionary records `teacher_statement=out`. The item is listed under "Not scheduled" with the teacher's words. If the student doubts it, give it a target level by hand. |
@@ -198,5 +221,5 @@ Rebuild whenever reality changes. Use the same command with `--start <today>`, t
 - Invent probabilities, weights or past-exam evidence. They come from visionary.
 - Drop an in-scope item, or tell a student a topic "won't come". Low priority means light review.
 - Schedule more minutes than the student said they have, or new material on the last day.
-- Edit the `## Test directives` YAML by hand in a way that breaks `skills/exam-generator/references/test-directive.md`. Directive ids are never reused.
+- Edit the `## Test directives` YAML by hand in a way that breaks `skills/teacher-math/references/test-directive.md`. Directive ids are never reused.
 - Compute the allocation by hand when the script can do it.

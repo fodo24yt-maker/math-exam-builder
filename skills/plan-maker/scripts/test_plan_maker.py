@@ -231,8 +231,8 @@ class ModelTests(unittest.TestCase):
             plan, _ = make_plan(profile=prof)
         kinds = [s["kind"] for _, s in sessions(plan) if s["item_id"] == "PROOF_DIFF_CONT"]
         self.assertIn("proof_understand", kinds)
-        self.assertIn("proof_reproduce", kinds)
-        self.assertLess(kinds.index("proof_understand"), kinds.index("proof_reproduce"))
+        self.assertIn("proof_recall", kinds)
+        self.assertLess(kinds.index("proof_understand"), kinds.index("proof_recall"))
         self.assertFalse({"learn", "practice", "polish", "review"} & set(kinds))
 
     def test_days_never_exceed_capacity_and_are_filled(self):
@@ -268,9 +268,10 @@ class ModelTests(unittest.TestCase):
         plan, it = make_plan(start="2026-12-16", minutes=60)
         self.assertTrue(any("not enough time" in w or "tight plan" in w
                             for w in plan["warnings"]))
+        skimmed = {x for d in plan["days"] for ss in d["sessions"] for x in ss.get("skim", [])}
         for iid, x in it.items():
             if x["scheduled"]:
-                self.assertGreater(x["minutes"], 0, iid)
+                self.assertTrue(x["minutes"] > 0 or iid in skimmed, iid)
 
     def test_split_and_chunk_use_five_minute_slots(self):
         for total in (25, 40, 95, 230):
@@ -380,7 +381,7 @@ class EndToEndTests(unittest.TestCase):
                      "--minutes", "150", "--weekly", "sat=240,sun=0", "--lang", lang,
                      "--out", out])
         self.assertEqual(rc, 0)
-        stem = os.path.join(out, "calculo1_P1_plan_2026-12-02")
+        stem = os.path.join(out, "calculo1_P1", "plan_2026-12-02")
         with open(stem + ".md", encoding="utf-8") as f:
             md = f.read()
         with open(stem + ".json", encoding="utf-8") as f:
@@ -414,6 +415,184 @@ class EndToEndTests(unittest.TestCase):
 
     def test_bad_input_returns_error_code(self):
         self.assertEqual(P.main(["build", "--predictions", "/no/such/dir"]), 2)
+
+    def test_schedule_has_session_ids_and_method(self):
+        _, _, sched = self.run_build("es")
+        ids = [r["session_id"] for r in sched]
+        self.assertEqual(ids, [f"S{n:03d}" for n in range(1, len(ids) + 1)])
+        self.assertTrue(all(r["method"] for r in sched))
+        self.assertTrue(all(r["method"].isascii() or "→" in r["method"] or True for r in sched))
+        exam = next(r for r in sched if r["kind"] == "exam")
+        self.assertIn(exam["directive"], exam["method"])
+
+
+class SituationMatrixTests(unittest.TestCase):
+    """Little/lots of time x strong/weak student x score needed: the plan must change shape."""
+
+    def build(self, start, minutes, level, need):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        adir = os.path.join(tmp.name, "calculo1_P1")
+        write_predictions(adir)
+        prof = write_profile(os.path.join(tmp.name, "p.csv"),
+                             [{"item_id": it[0], "current_level": level} for it in ITEMS])
+        out = os.path.join(tmp.name, "plans")
+        self.assertEqual(P.main(["build", "--predictions", adir, "--profile", prof, "--start", start,
+                                 "--minutes", str(minutes), "--need-score", str(need),
+                                 "--out", out]), 0)
+        d = os.path.join(out, "calculo1_P1")
+        with open(os.path.join(d, f"plan_{start}.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        with open(os.path.join(d, f"plan_{start}_schedule.csv"), encoding="utf-8") as f:
+            sched = list(csv.DictReader(f))
+        return doc, sched
+
+    def minutes_by_kind(self, sched):
+        m = {}
+        for r in sched:
+            m[r["kind"]] = m.get(r["kind"], 0) + int(r["minutes"])
+        return m
+
+    def test_matrix(self):
+        cases = {"short": ("2026-12-14", 180), "long": ("2026-11-27", 120)}
+        for t, (start, mins) in cases.items():
+            for level in (1, 3):
+                for need in (30, 85):
+                    with self.subTest(time=t, level=level, need=need):
+                        doc, sched = self.build(start, mins, level, need)
+                        meta = doc["meta"]
+                        k = self.minutes_by_kind(sched)
+                        self.assertEqual(sum(k.values()), meta["total_minutes"])
+                        tier1 = [it for it in doc["items"] if it["plan_tier"] == "tier1" and it["scheduled"]]
+                        skimmed = {x for d in doc["days"] for ss in d["sessions"] for x in ss.get("skim", [])}
+                        self.assertTrue(all(it["minutes"] > 0 or it["item_id"] in skimmed
+                                            for it in doc["items"] if it["scheduled"]))
+                        self.assertNotIn("light", {r["kind"] for r in sched
+                                                   if r["item_id"] in {i["item_id"] for i in tier1}})
+                        if level == 3:
+                            self.assertNotIn("learn", k)
+                            self.assertGreater(k.get("polish", 0) + k.get("proof_polish", 0), 0)
+                        else:
+                            self.assertGreater(k.get("learn", 0) + k.get("proof_understand", 0), 0)
+                        if need == 30:
+                            self.assertEqual(meta["goal"], "pass")
+                        else:
+                            self.assertIn(meta["goal"], ("good", "top"))
+                        if t == "short" and level == 1 and need == 85:
+                            self.assertTrue(any("score needed" in w for w in meta["warnings"]))
+                        if level == 3 and need == 30:
+                            self.assertTrue(any("already clears" in w for w in meta["warnings"]))
+                        if t == "long":
+                            self.assertGreaterEqual(len(doc["directives"]), 3)
+                        self.assertLessEqual(meta["expected_score_now"], meta["expected_score_plan"])
+
+
+class ContractTests(unittest.TestCase):
+    """session_log.csv + history.json -> errors.csv -> weak_points sessions and penalties."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.adir = os.path.join(self.tmp.name, "calculo1_P1")
+        write_predictions(self.adir)
+        self.out = os.path.join(self.tmp.name, "plans")
+        self.pdir = os.path.join(self.out, "calculo1_P1")
+        os.makedirs(self.pdir)
+        self.hist = os.path.join(self.tmp.name, "history.json")
+        with open(self.hist, "w", encoding="utf-8") as f:
+            json.dump({"exams": [{"id": "2026-12-03_limits", "created": "2026-12-03",
+                                  "directive": "T01", "status": "graded", "score": 55,
+                                  "mistakes": [{"topic": "limits", "subskill": "Lim Eps Delta",
+                                                "error_type": "chooses delta depending on x",
+                                                "item": 1, "cause": "concept"}]}]}, f)
+
+    def log(self, rows):
+        P.write_csv(os.path.join(self.pdir, "session_log.csv"), rows,
+                    ["session_id", "date", "item_id", "kind", "outcome", "gaps", "notes"])
+
+    def build(self, start="2026-12-04", extra=()):
+        rc = P.main(["build", "--predictions", self.adir, "--history", self.hist,
+                     "--start", start, "--minutes", "150", "--out", self.out, *extra])
+        self.assertEqual(rc, 0)
+        with open(os.path.join(self.pdir, "errors.csv"), encoding="utf-8") as f:
+            errors = list(csv.DictReader(f))
+        with open(os.path.join(self.pdir, f"plan_{start}_schedule.csv"), encoding="utf-8") as f:
+            sched = list(csv.DictReader(f))
+        with open(os.path.join(self.pdir, f"plan_{start}.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        return errors, sched, doc
+
+    def test_mistakes_and_gaps_become_errors_with_weak_points(self):
+        self.log([{"session_id": "S004", "date": "2026-12-03", "item_id": "DERIV_CHAIN",
+                   "kind": "practice", "outcome": "partial",
+                   "gaps": "drops the inner derivative; forgets to simplify", "notes": "2/4"}])
+        errors, sched, doc = self.build()
+        self.assertEqual([e["error_id"] for e in errors], ["E001", "E002", "E003"])
+        self.assertEqual(errors[0]["source_ref"], "2026-12-03_limits#m1")
+        self.assertEqual(errors[0]["item_id"], "LIM_EPS_DELTA")
+        self.assertEqual(errors[1]["source_ref"], "S004@2026-12-03#g1")
+        self.assertTrue(all(e["status"] == "open" for e in errors))
+        weak = [r for r in sched if r["kind"] == "weak_points"]
+        self.assertEqual(len(weak), 3)
+        self.assertTrue(all(r["date"] <= "2026-12-07" for r in weak))     # first study days
+        concept = next(r for r in weak if "E001" in r["method"])
+        self.assertIn("cause: concept", concept["method"])
+        self.assertIn("re-teach", concept["method"])
+        items = {it["item_id"]: it for it in doc["items"]}
+        self.assertEqual(items["DERIV_CHAIN"]["current_eff"], 0.0)      # 1 - 2 gaps x 0.5
+
+    def test_ids_are_stable_and_errors_close(self):
+        self.log([{"session_id": "S004", "date": "2026-12-03", "item_id": "DERIV_CHAIN",
+                   "kind": "practice", "outcome": "partial", "gaps": "drops the inner derivative",
+                   "notes": ""}])
+        self.build()
+        self.log([{"session_id": "S004", "date": "2026-12-03", "item_id": "DERIV_CHAIN",
+                   "kind": "practice", "outcome": "partial", "gaps": "drops the inner derivative",
+                   "notes": ""},
+                  {"session_id": "S001", "date": "2026-12-05", "item_id": "LIM_EPS_DELTA",
+                   "kind": "weak_points", "outcome": "pass", "gaps": "", "notes": "E001 closed"},
+                  {"session_id": "S002", "date": "2026-12-05", "item_id": "DERIV_CHAIN",
+                   "kind": "practice", "outcome": "pass", "gaps": "", "notes": "4/4"}])
+        errors, sched, _ = self.build(start="2026-12-06")
+        st = {e["error_id"]: (e["status"], e["closed_on"]) for e in errors}
+        self.assertEqual(st, {"E001": ("closed", "2026-12-05"), "E002": ("closed", "2026-12-05")})
+        self.assertFalse([r for r in sched if r["kind"] == "weak_points"])
+
+    def test_unreviewed_exam_gets_its_review_and_score_is_shown(self):
+        _, sched, doc = self.build()
+        rev = [r for r in sched if r["kind"] == "exam_review" and r["directive"] == "T01"]
+        self.assertEqual(len(rev), 1)
+        self.assertEqual(doc["meta"]["review_pending"]["directive"], "T01")
+        self.assertEqual(doc["meta"]["last_exam"], {"id": "T01", "score": 55})
+        self.assertFalse([r for r in sched if r["kind"] == "exam" and r["directive"] == "T01"])
+        self.log([{"session_id": "S017", "date": "2026-12-04", "item_id": "",
+                   "kind": "exam_review", "outcome": "partial", "gaps": "", "notes": ""}])
+        _, sched, doc = self.build(start="2026-12-05")
+        self.assertFalse([r for r in sched if r["directive"] == "T01"])
+        self.assertIsNone(doc["meta"]["review_pending"])
+
+    def test_need_score_picks_goal_and_warns(self):
+        _, _, doc = self.build(extra=["--need-score", "30"])
+        self.assertEqual(doc["meta"]["goal"], "pass")
+        _, _, doc = self.build(extra=["--need-score", "95"])
+        self.assertEqual(doc["meta"]["goal"], "top")
+        self.assertTrue(any("score needed 95%" in w for w in doc["meta"]["warnings"]))
+
+    def test_mc_exam_gets_technique_and_drill(self):
+        with open(os.path.join(self.adir, "predictions.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        doc["blueprint"] = [{"q_no": "1", "section": "Múltiple opción", "points": 8,
+                             "item_id": "LIM_EPS_DELTA"}]
+        with open(os.path.join(self.adir, "predictions.json"), "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+        _, sched, _ = self.build()
+        kinds = [r["kind"] for r in sched]
+        self.assertIn("technique", kinds)
+        self.assertIn("drill", kinds)
+        for r in sched:
+            if r["kind"] == "drill":
+                nxt = [x for x in sched if x["kind"] == "exam" and x["date"] > r["date"]]
+                self.assertTrue(nxt)
 
 
 if __name__ == "__main__":

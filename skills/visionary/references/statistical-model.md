@@ -131,6 +131,7 @@ Confidence:
 - **high**: ≥ 6 eligible sittings, raw interval width ≤ 0.35, and a backtest was run
 - **medium**: ≥ 4 eligible sittings and width ≤ 0.5
 - **low**: everything else, and always when there is no backtest
+- capped at **medium** when neither the blind nor the walk-forward backtest beats the base rate by a Brier skill of at least 0.01 (`BSS_MARGIN`): a tie with "each item's historical frequency" is no evidence that the model's extra parts help
 
 ## 8. Pattern labels (`signal` column)
 
@@ -169,7 +170,7 @@ The candidates are the items seen in training. An item that first appears in the
 Three versions are reported:
 - **blind_default**: default parameters
 - **walk_forward**: for hold-out j, the parameters that minimised Brier on hold-outs 1..j−1
-- **tuned_in_sample**: the best grid point on all hold-outs. Optimistic, never reported alone. Its parameters are the ones used for the final prediction.
+- **tuned_in_sample**: the best grid point on all hold-outs. Optimistic, never reported alone. Its parameters are used for the final prediction only when there are at least 2 hold-outs and walk-forward scored better than blind by more than 0.002 Brier (`BRIER_MARGIN`; a smaller gap is a tie, and ties keep the defaults). Otherwise the prediction keeps the defaults: with one hold-out, the "best" parameters are fitted to a single exam and can move half the table across a tier boundary. `backtest.json → params_reason` says which case applied.
 
 Proper scoring rules are used instead of "hit rate" alone because they reward *honest* probabilities. A model that says 95% for everything gets a great hit rate and a terrible Brier score.
 

@@ -1,9 +1,12 @@
 # Private Claude instructions
 CLAUDE.md
-claude/visionario-exam-predictor-f8c3ce
 
 # Python
 __pycache__/
 *.pyc
 
-main
+# Local working material (real course PDFs) and test runs
+DOC PARA TRABAJAR/
+
+# Windows/WSL download metadata
+*:Zone.Identifier

@@ -46,6 +46,16 @@ function candidates() {
       "/Applications/Chromium.app/Contents/MacOS/Chromium",
     ];
   }
+  // Playwright's bundled Chromium (common on WSL/Linux dev machines), newest first.
+  const pw = path.join(os.homedir(), ".cache", "ms-playwright");
+  // The headless shell is preferred: full Chrome can hang when it has no display (WSL).
+  const pwDirs = fs.existsSync(pw) ? fs.readdirSync(pw).sort().reverse() : [];
+  const playwright = [
+    ...pwDirs.filter((d) => /^chromium_headless_shell-\d+$/.test(d))
+      .map((d) => path.join(pw, d, "chrome-headless-shell-linux64", "chrome-headless-shell")),
+    ...pwDirs.filter((d) => /^chromium-\d+$/.test(d))
+      .flatMap((d) => ["chrome-linux64", "chrome-linux"].map((sub) => path.join(pw, d, sub, "chrome"))),
+  ];
   return [
     "/usr/bin/google-chrome",
     "/usr/bin/google-chrome-stable",
@@ -53,6 +63,7 @@ function candidates() {
     "/usr/bin/chromium-browser",
     "/usr/bin/microsoft-edge",
     "/snap/bin/chromium",
+    ...playwright,
   ];
   // On WSL without a Linux browser, run this script with Windows Node instead.
 }
@@ -83,11 +94,14 @@ const args = [
   "--no-pdf-header-footer",
   "--run-all-compositor-stages-before-draw",
   `--virtual-time-budget=${wait}`,
+  // Linux/WSL: the setuid sandbox and /dev/shm are often unavailable. The page is a local
+  // file this script just wrote, so running without the sandbox is acceptable here.
+  ...(process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage", "--no-zygote"] : []),
   `--print-to-pdf=${tmpPdf}`,
   pathToFileURL(tmpHtml).href,
 ];
 
-const res = spawnSync(browser, args, { encoding: "utf8", timeout: 120000 });
+const res = spawnSync(browser, args, { encoding: "utf8", timeout: 90000 });
 if (res.error) fail(`could not run browser: ${res.error.message}`);
 
 let ok = false;

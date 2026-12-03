@@ -54,6 +54,7 @@ Proofs are first-class items because students prepare them differently (by memor
   - **Apply the theorem** ("Verify Rolle for f on [0,2]"): a method item, `DERIV_ROLLE_APPLY`.
   - **Prove a specific fact with a standard technique** ("prove by induction that Σ… = …", "prove with ε-δ that lim … = …"): a method item with `is_proof=yes`, named by technique, `IND_SUM_FORMULA` or `LIM_EPS_DELTA`. The statement changes every year but the skill doesn't.
 - "Prove one of these two theorems": record both rows.
+- **Rotating proof slot.** Some courses always ask *one* short proof but rotate the theorem. Each statement then looks rare (1 of 5) while "a proof is asked" is near-certain (4 of 5). Keep one item per statement (the student must know which proofs to study), and also say in the report how many sittings had a proof slot and which statements filled it, so plan-maker's tier-2/3 proofs are read as "one of these will probably come".
 - Theorems proved in class but never asked still go into `course_signals.csv` as items. They are candidates, and their expected level decides how seriously to take them.
 
 ## 5. Granularity check
@@ -73,7 +74,7 @@ The question is: *would this course's teacher reasonably expect a student at thi
 
 1. **Teacher statement** ("esto entra", "no lo tomo", "esta demostración la tienen que saber"). Strongest. Record it in `teacher_statement`. The level follows from it.
 2. **Asked before** in this course's exams. If it was asked, it is at least `expected`. If it was asked in most sittings, it is `core`.
-3. **This term's teórico**: proved or worked in class in full → at least `expected`. Only mentioned, or "for the curious" → `possible` or `out_of_level`.
+3. **This term's teórico**: proved or worked in class in full → at least `possible`, and `expected` when it is also short (comparable to proofs that *were* asked), trained in the práctico, or marked important. Notes usually prove far more than any exam asks: a long proof that was never asked stays `possible`, even though it was proved in class. Only mentioned, or "for the curious" → `possible` or `out_of_level`.
 4. **This term's práctico**: trained with several exercises → `expected` or `core`.
 5. **Tools and length**:
    - Needs results the course hasn't covered (measure theory in Calc 1, compactness arguments before the course reaches them) → `out_of_level`.
@@ -111,5 +112,12 @@ Write the deciding evidence in `level_reason`, in a few words: "proved in class 
 - `core`: proof by induction; counting with combinations; solving congruences; gcd / Bézout with the Euclidean algorithm.
 - `expected`: proof that √2 is irrational; proof of the infinitude of primes; properties of equivalence relations.
 - `out_of_level`: proofs needing group theory not yet covered.
+
+**Calculus in several variables** (limits, differentiability, Taylor, extrema, multiple integrals)
+- `core`: limit at the origin by polar coordinates or bounds / non-existence by two paths; partial and directional derivatives at a point (often by definition for piecewise functions); differentiability of a piecewise function at the origin by definition; chain rule with composed functions; tangent plane; Taylor polynomial of order 2; classify critical points with the Hessian; extrema on a compact set (interior + boundary, Lagrange); double integral by changing the order of integration; integrals in polar, cylindrical or spherical coordinates; area or volume of a region.
+- `expected`: proof that differentiable ⇒ continuous / partial derivatives exist and dF = ∇f·v; proof of the sufficient condition for differentiability; proof of the chain rule (simple version); conceptual true/false items on the implications between continuity, partial derivatives and differentiability.
+- `possible`: proof of Schwarz's theorem; proof of Taylor's theorem in several variables; general change of variables with a non-standard Jacobian.
+- `out_of_level`: proof of the change of variables theorem; proof of Fubini for general regions; implicit/inverse function theorem proofs, unless the course proves them.
+- Naming tip: a multiple-choice or true/false item is named by the skill it tests (`DIFF_PIECEWISE_ORIGIN`, `INT_POLAR`), not by its format; record the format in `section`. Versions of one sitting (V1/V2/V3, tema A/B) count as one sitting.
 
 These are typical. The course's own evidence always wins over this list.

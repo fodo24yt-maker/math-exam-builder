@@ -1,6 +1,6 @@
 # Output contract (schema_version 1.0)
 
-These are the files visionary writes and plan-maker / exam-generator read. Treat this document as an interface: if a column changes, bump `schema_version` in `scripts/visionary.py` and update the consumers.
+These are the files visionary writes and plan-maker / teacher-math read. Treat this document as an interface: if a column changes, bump `schema_version` in `scripts/visionary.py` and update the consumers.
 
 Location: `output/analysis/<course>_<evaluation>/`, for example `output/analysis/calculo1_P1/`. All files are UTF-8. CSVs have a header row and use `,` as the separator. Lists inside a cell are separated by `;`.
 
@@ -86,6 +86,7 @@ Sorted by `p_final` descending. One row per candidate item in scope.
 - Treat `is_proof=yes` items as "understand and reproduce the argument" tasks.
 - Show the `rationale` when explaining priorities.
 - Low `confidence` means: hedge, and cover the next tier too.
+- `confidence` measures the width of the 80% interval and the amount of history (low: no backtest, fewer than 4 eligible sittings or width > 0.5; high: 6+ sittings and width ≤ 0.35). Because a Beta interval is widest around p = 0.5, a frequently-but-not-always asked item is often *less* confident than a rarely asked one. That is intended: the uncertain middle is what plan-maker hedges.
 
 ### `predictions.json`
 
@@ -111,9 +112,9 @@ Sorted by `p_final` descending. One row per candidate item in scope.
 
 `backtest` is `null` when no backtest could be run.
 
-### `exam_blueprint.csv`: hand-off to exam-generator
+### `exam_blueprint.csv`: hand-off to teacher-math
 
-The slots of the most recent real exam, each filled with the most likely item. The fit is p_final × how often the item sat in that position.
+The slots of one real exam (the most recent, or the one passed with `--blueprint-sitting`), filled with the most likely items. The items are chosen first: the top items by p_final, one for each slot, and when the model exam had proof slots, that many proofs (the most probable ones). Then each goes to the slot where it usually sits: same section first (multiple choice vs development), then same number. So a tier 1 item is never left out for a less likely one that "usually goes there".
 
 | Column | Meaning |
 |---|---|
@@ -121,7 +122,7 @@ The slots of the most recent real exam, each filled with the most likely item. T
 | `item_id`, `topic`, `exercise_type`, `is_proof`, `p_final` | chosen item |
 | `alternatives` | next 2 candidates, `ITEM(p)` separated by `;` |
 
-**How exam-generator should use it.**
+**How teacher-math should use it.**
 - Exam 1 = the blueprint.
 - Later exams swap in the `alternatives` and lower-ranked tier1/tier2 items.
 - Keep the real exam's points and structure.

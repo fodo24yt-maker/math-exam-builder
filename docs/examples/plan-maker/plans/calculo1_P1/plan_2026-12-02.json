@@ -7,18 +7,24 @@
     "exam_date": "2026-12-18",
     "start": "2026-12-02",
     "goal": "good",
+    "need_score": null,
+    "expected_score_now": 43.6,
+    "expected_score_target": 88.8,
+    "expected_score_plan": 85.5,
     "lang": "en",
-    "generated_on": "2026-12-01",
+    "generated_on": "2026-12-03",
     "predictions": "docs/examples/plan-maker/calculo1_P1/predictions.csv",
     "profile": "docs/examples/plan-maker/student_profile.csv",
     "history": "",
+    "session_log": "",
+    "open_errors": 0,
     "total_minutes": 2400,
-    "budget_minutes": 1755,
+    "budget_minutes": 1740,
     "slack_minutes": 25,
     "hedged_plan": false,
     "params": {
       "exam_minutes": 120,
-      "review_minutes": 45
+      "review_minutes": null
     },
     "warnings": []
   },
@@ -47,6 +53,7 @@
       "weight": 41.4,
       "scheduled": true,
       "minutes": 345,
+      "skim": null,
       "first_day": "2026-12-02",
       "core_done_day": "2026-12-04"
     },
@@ -73,7 +80,8 @@
       "gap": 1.0,
       "weight": 21.5,
       "scheduled": true,
-      "minutes": 195,
+      "minutes": 190,
+      "skim": null,
       "first_day": "2026-12-08",
       "core_done_day": "2026-12-09"
     },
@@ -100,7 +108,8 @@
       "gap": 3.0,
       "weight": 36.075,
       "scheduled": true,
-      "minutes": 310,
+      "minutes": 305,
+      "skim": null,
       "first_day": "2026-12-05",
       "core_done_day": "2026-12-08"
     },
@@ -127,7 +136,8 @@
       "gap": 4.0,
       "weight": 40.162,
       "scheduled": true,
-      "minutes": 345,
+      "minutes": 340,
+      "skim": null,
       "first_day": "2026-12-02",
       "core_done_day": "2026-12-05"
     },
@@ -155,6 +165,7 @@
       "weight": 10.312,
       "scheduled": true,
       "minutes": 100,
+      "skim": null,
       "first_day": "2026-12-12",
       "core_done_day": "2026-12-12"
     },
@@ -182,8 +193,9 @@
       "weight": 7.688,
       "scheduled": true,
       "minutes": 80,
+      "skim": null,
       "first_day": "2026-12-12",
-      "core_done_day": "2026-12-13"
+      "core_done_day": "2026-12-14"
     },
     {
       "rank": 7,
@@ -209,8 +221,9 @@
       "weight": 11.25,
       "scheduled": true,
       "minutes": 110,
+      "skim": null,
       "first_day": "2026-12-09",
-      "core_done_day": "2026-12-12"
+      "core_done_day": "2026-12-10"
     },
     {
       "rank": 8,
@@ -236,6 +249,7 @@
       "weight": 6.3,
       "scheduled": true,
       "minutes": 70,
+      "skim": null,
       "first_day": "2026-12-14",
       "core_done_day": "2026-12-14"
     },
@@ -263,6 +277,7 @@
       "weight": 8.75,
       "scheduled": true,
       "minutes": 90,
+      "skim": null,
       "first_day": "2026-12-12",
       "core_done_day": "2026-12-12"
     },
@@ -290,6 +305,7 @@
       "weight": 0.3,
       "scheduled": true,
       "minutes": 20,
+      "skim": null,
       "first_day": "2026-12-16",
       "core_done_day": "2026-12-16"
     },
@@ -317,8 +333,9 @@
       "weight": 2.438,
       "scheduled": true,
       "minutes": 35,
+      "skim": null,
       "first_day": "2026-12-14",
-      "core_done_day": "2026-12-16"
+      "core_done_day": "2026-12-15"
     },
     {
       "rank": 12,
@@ -344,6 +361,7 @@
       "weight": 1.406,
       "scheduled": true,
       "minutes": 30,
+      "skim": null,
       "first_day": "2026-12-16",
       "core_done_day": "2026-12-16"
     },
@@ -371,6 +389,7 @@
       "weight": 0.25,
       "scheduled": false,
       "minutes": 0,
+      "skim": null,
       "first_day": null,
       "core_done_day": null
     }
@@ -442,11 +461,10 @@
         "reals"
       ],
       "items": [
+        "CONT_BOLZANO_ROOT",
         "LIM_INF_RATIONAL",
-        "LIM_SQUEEZE",
         "PROOF_DEDEKIND",
         "CONT_CLASSIFY_DISC",
-        "DERIV_TANGENT_LINE",
         "LIM_EPS_DELTA",
         "CONT_PIECEWISE_PARAMS",
         "DERIV_CHAIN_RULE",
@@ -549,13 +567,16 @@
       "sessions": [
         {
           "minutes": 90,
-          "kind": "proof_reproduce",
+          "kind": "proof_recall",
           "item_id": "LIM_EPS_DELTA",
           "directive": "",
           "blocks": [
             45,
             45
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S001"
         },
         {
           "minutes": 60,
@@ -565,7 +586,10 @@
           "blocks": [
             45,
             15
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S002"
         }
       ]
     },
@@ -575,13 +599,16 @@
       "sessions": [
         {
           "minutes": 90,
-          "kind": "proof_reproduce",
+          "kind": "proof_recall",
           "item_id": "LIM_EPS_DELTA",
           "directive": "",
           "blocks": [
             45,
             45
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S003"
         },
         {
           "minutes": 60,
@@ -591,7 +618,10 @@
           "blocks": [
             30,
             30
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S004"
         }
       ]
     },
@@ -601,13 +631,16 @@
       "sessions": [
         {
           "minutes": 80,
-          "kind": "proof_reproduce",
+          "kind": "proof_recall",
           "item_id": "LIM_EPS_DELTA",
           "directive": "",
           "blocks": [
             40,
             40
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S005"
         },
         {
           "minutes": 10,
@@ -616,17 +649,23 @@
           "directive": "",
           "blocks": [
             10
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S006"
         },
         {
           "minutes": 60,
-          "kind": "proof_reproduce",
+          "kind": "proof_recall",
           "item_id": "PROOF_DIFF_IMPLIES_CONT",
           "directive": "",
           "blocks": [
             45,
             15
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S007"
         }
       ]
     },
@@ -641,35 +680,36 @@
           "directive": "T01",
           "blocks": [
             120
-          ]
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S008"
         },
         {
-          "minutes": 70,
-          "kind": "proof_reproduce",
+          "minutes": 65,
+          "kind": "proof_recall",
           "item_id": "PROOF_DIFF_IMPLIES_CONT",
           "directive": "",
           "blocks": [
-            30,
+            25,
             40
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S009"
         },
         {
-          "minutes": 45,
+          "minutes": 55,
           "kind": "learn",
           "item_id": "DERIV_CHAIN_RULE",
           "directive": "",
           "blocks": [
-            45
-          ]
-        },
-        {
-          "minutes": 5,
-          "kind": "buffer",
-          "item_id": "",
-          "directive": "",
-          "blocks": [
-            5
-          ]
+            45,
+            10
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S010"
         }
       ]
     },
@@ -678,22 +718,28 @@
       "capacity": 60,
       "sessions": [
         {
-          "minutes": 45,
+          "minutes": 50,
           "kind": "exam_review",
           "item_id": "",
           "directive": "T01",
           "blocks": [
-            45
-          ]
+            50
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S011"
         },
         {
-          "minutes": 15,
+          "minutes": 10,
           "kind": "learn",
           "item_id": "DERIV_CHAIN_RULE",
           "directive": "",
           "blocks": [
-            15
-          ]
+            10
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S012"
         }
       ]
     },
@@ -708,7 +754,10 @@
           "directive": "",
           "blocks": [
             40
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S013"
         },
         {
           "minutes": 40,
@@ -717,16 +766,22 @@
           "directive": "",
           "blocks": [
             40
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S014"
         },
         {
-          "minutes": 30,
+          "minutes": 25,
           "kind": "learn",
           "item_id": "DERIV_CHAIN_RULE",
           "directive": "",
           "blocks": [
-            30
-          ]
+            25
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S015"
         },
         {
           "minutes": 40,
@@ -735,7 +790,22 @@
           "directive": "",
           "blocks": [
             40
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S016"
+        },
+        {
+          "minutes": 5,
+          "kind": "buffer",
+          "item_id": "",
+          "directive": "",
+          "blocks": [
+            5
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S017"
         }
       ]
     },
@@ -744,15 +814,29 @@
       "capacity": 150,
       "sessions": [
         {
-          "minutes": 100,
+          "minutes": 55,
           "kind": "practice",
           "item_id": "DERIV_CHAIN_RULE",
           "directive": "",
           "blocks": [
             10,
-            45,
             45
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S018"
+        },
+        {
+          "minutes": 45,
+          "kind": "interleave",
+          "item_id": "DERIV_CHAIN_RULE",
+          "directive": "",
+          "blocks": [
+            45
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S019"
         },
         {
           "minutes": 50,
@@ -761,7 +845,10 @@
           "directive": "",
           "blocks": [
             50
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S020"
         }
       ]
     },
@@ -776,26 +863,35 @@
           "directive": "",
           "blocks": [
             45
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S021"
         },
         {
-          "minutes": 95,
+          "minutes": 90,
           "kind": "polish",
           "item_id": "CONT_PIECEWISE_PARAMS",
           "directive": "",
           "blocks": [
-            50,
+            45,
             45
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S022"
         },
         {
-          "minutes": 10,
+          "minutes": 15,
           "kind": "learn",
           "item_id": "DERIV_TANGENT_LINE",
           "directive": "",
           "blocks": [
-            10
-          ]
+            15
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S023"
         }
       ]
     },
@@ -810,7 +906,10 @@
           "directive": "",
           "blocks": [
             45
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S024"
         },
         {
           "minutes": 40,
@@ -819,34 +918,34 @@
           "directive": "",
           "blocks": [
             40
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S025"
         },
         {
-          "minutes": 20,
+          "minutes": 15,
           "kind": "learn",
           "item_id": "DERIV_TANGENT_LINE",
           "directive": "",
           "blocks": [
-            20
-          ]
+            15
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S026"
         },
         {
-          "minutes": 40,
+          "minutes": 50,
           "kind": "practice",
           "item_id": "DERIV_TANGENT_LINE",
           "directive": "",
           "blocks": [
-            40
-          ]
-        },
-        {
-          "minutes": 5,
-          "kind": "buffer",
-          "item_id": "",
-          "directive": "",
-          "blocks": [
-            5
-          ]
+            50
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S027"
         }
       ]
     },
@@ -861,7 +960,10 @@
           "directive": "T02",
           "blocks": [
             120
-          ]
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S028"
         },
         {
           "minutes": 25,
@@ -870,7 +972,10 @@
           "directive": "",
           "blocks": [
             25
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S029"
         },
         {
           "minutes": 5,
@@ -879,7 +984,10 @@
           "directive": "",
           "blocks": [
             5
-          ]
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S030"
         }
       ]
     },
@@ -888,52 +996,77 @@
       "capacity": 240,
       "sessions": [
         {
-          "minutes": 45,
+          "minutes": 50,
           "kind": "exam_review",
           "item_id": "",
           "directive": "T02",
           "blocks": [
-            45
-          ]
+            50
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S031"
         },
         {
-          "minutes": 10,
-          "kind": "practice",
+          "minutes": 15,
+          "kind": "review",
           "item_id": "DERIV_TANGENT_LINE",
           "directive": "",
           "blocks": [
-            10
-          ]
+            15
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S032"
         },
         {
-          "minutes": 75,
+          "minutes": 40,
           "kind": "practice",
           "item_id": "LIM_NOTABLE_SIN",
           "directive": "",
           "blocks": [
-            40,
+            40
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S033"
+        },
+        {
+          "minutes": 35,
+          "kind": "interleave",
+          "item_id": "LIM_NOTABLE_SIN",
+          "directive": "",
+          "blocks": [
             35
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S034"
         },
         {
           "minutes": 70,
-          "kind": "proof_reproduce",
+          "kind": "proof_recall",
           "item_id": "PROOF_BOLZANO",
           "directive": "",
           "blocks": [
             35,
             35
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S035"
         },
         {
-          "minutes": 40,
+          "minutes": 30,
           "kind": "practice",
           "item_id": "CONT_BOLZANO_ROOT",
           "directive": "",
           "blocks": [
-            30,
-            10
-          ]
+            30
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S036"
         }
       ]
     },
@@ -942,22 +1075,40 @@
       "capacity": 60,
       "sessions": [
         {
-          "minutes": 40,
+          "minutes": 35,
           "kind": "review",
           "item_id": "DERIV_CHAIN_RULE",
           "directive": "",
           "blocks": [
-            40
-          ]
+            35
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S037"
         },
         {
           "minutes": 20,
-          "kind": "practice",
+          "kind": "interleave",
           "item_id": "CONT_BOLZANO_ROOT",
           "directive": "",
           "blocks": [
             20
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S038"
+        },
+        {
+          "minutes": 5,
+          "kind": "buffer",
+          "item_id": "",
+          "directive": "",
+          "blocks": [
+            5
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S039"
         }
       ]
     },
@@ -972,16 +1123,10 @@
           "directive": "",
           "blocks": [
             25
-          ]
-        },
-        {
-          "minutes": 15,
-          "kind": "review",
-          "item_id": "DERIV_TANGENT_LINE",
-          "directive": "",
-          "blocks": [
-            15
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S040"
         },
         {
           "minutes": 25,
@@ -990,7 +1135,10 @@
           "directive": "",
           "blocks": [
             25
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S041"
         },
         {
           "minutes": 20,
@@ -999,7 +1147,22 @@
           "directive": "",
           "blocks": [
             20
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S042"
+        },
+        {
+          "minutes": 10,
+          "kind": "interleave",
+          "item_id": "CONT_BOLZANO_ROOT",
+          "directive": "",
+          "blocks": [
+            10
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S043"
         },
         {
           "minutes": 20,
@@ -1008,7 +1171,10 @@
           "directive": "",
           "blocks": [
             20
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S044"
         },
         {
           "minutes": 30,
@@ -1017,16 +1183,22 @@
           "directive": "",
           "blocks": [
             30
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S045"
         },
         {
-          "minutes": 15,
+          "minutes": 20,
           "kind": "light",
           "item_id": "LIM_SQUEEZE",
           "directive": "",
           "blocks": [
-            15
-          ]
+            20
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S046"
         }
       ]
     },
@@ -1041,76 +1213,10 @@
           "directive": "T03",
           "blocks": [
             120
-          ]
-        },
-        {
-          "minutes": 20,
-          "kind": "review",
-          "item_id": "CONT_BOLZANO_ROOT",
-          "directive": "",
-          "blocks": [
-            20
-          ]
-        },
-        {
-          "minutes": 10,
-          "kind": "light",
-          "item_id": "LIM_SQUEEZE",
-          "directive": "",
-          "blocks": [
-            10
-          ]
-        }
-      ]
-    },
-    {
-      "date": "2026-12-16",
-      "capacity": 150,
-      "sessions": [
-        {
-          "minutes": 45,
-          "kind": "exam_review",
-          "item_id": "",
-          "directive": "T03",
-          "blocks": [
-            45
-          ]
-        },
-        {
-          "minutes": 20,
-          "kind": "review",
-          "item_id": "LIM_INF_RATIONAL",
-          "directive": "",
-          "blocks": [
-            20
-          ]
-        },
-        {
-          "minutes": 10,
-          "kind": "light",
-          "item_id": "LIM_SQUEEZE",
-          "directive": "",
-          "blocks": [
-            10
-          ]
-        },
-        {
-          "minutes": 30,
-          "kind": "light",
-          "item_id": "PROOF_DEDEKIND",
-          "directive": "",
-          "blocks": [
-            30
-          ]
-        },
-        {
-          "minutes": 20,
-          "kind": "light",
-          "item_id": "CONT_CLASSIFY_DISC",
-          "directive": "",
-          "blocks": [
-            20
-          ]
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S047"
         },
         {
           "minutes": 15,
@@ -1119,7 +1225,88 @@
           "directive": "",
           "blocks": [
             15
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S048"
+        },
+        {
+          "minutes": 15,
+          "kind": "light",
+          "item_id": "LIM_SQUEEZE",
+          "directive": "",
+          "blocks": [
+            15
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S049"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "capacity": 150,
+      "sessions": [
+        {
+          "minutes": 50,
+          "kind": "exam_review",
+          "item_id": "",
+          "directive": "T03",
+          "blocks": [
+            50
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S050"
+        },
+        {
+          "minutes": 20,
+          "kind": "review",
+          "item_id": "CONT_BOLZANO_ROOT",
+          "directive": "",
+          "blocks": [
+            20
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S051"
+        },
+        {
+          "minutes": 20,
+          "kind": "review",
+          "item_id": "LIM_INF_RATIONAL",
+          "directive": "",
+          "blocks": [
+            20
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S052"
+        },
+        {
+          "minutes": 30,
+          "kind": "light",
+          "item_id": "PROOF_DEDEKIND",
+          "directive": "",
+          "blocks": [
+            30
+          ],
+          "topic": "reals",
+          "errors": [],
+          "session_id": "S053"
+        },
+        {
+          "minutes": 20,
+          "kind": "light",
+          "item_id": "CONT_CLASSIFY_DISC",
+          "directive": "",
+          "blocks": [
+            20
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S054"
         },
         {
           "minutes": 10,
@@ -1128,7 +1315,10 @@
           "directive": "",
           "blocks": [
             10
-          ]
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S055"
         }
       ]
     },
@@ -1143,7 +1333,10 @@
           "directive": "",
           "blocks": [
             30
-          ]
+          ],
+          "topic": "limits",
+          "errors": [],
+          "session_id": "S056"
         },
         {
           "minutes": 30,
@@ -1152,7 +1345,10 @@
           "directive": "",
           "blocks": [
             30
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S057"
         },
         {
           "minutes": 25,
@@ -1161,7 +1357,10 @@
           "directive": "",
           "blocks": [
             25
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S058"
         },
         {
           "minutes": 25,
@@ -1170,7 +1369,10 @@
           "directive": "",
           "blocks": [
             25
-          ]
+          ],
+          "topic": "derivatives",
+          "errors": [],
+          "session_id": "S059"
         },
         {
           "minutes": 15,
@@ -1179,7 +1381,10 @@
           "directive": "",
           "blocks": [
             15
-          ]
+          ],
+          "topic": "continuity",
+          "errors": [],
+          "session_id": "S060"
         },
         {
           "minutes": 25,
@@ -1188,7 +1393,10 @@
           "directive": "",
           "blocks": [
             25
-          ]
+          ],
+          "topic": "",
+          "errors": [],
+          "session_id": "S061"
         }
       ]
     }

@@ -2,7 +2,7 @@
 
 A Claude plugin that prepares you for math exams. You give it your material (syllabus, notes, past exams) and it builds a realistic study path: what to study, in what order, and how to practice it with exams that look like the real one.
 
-> **Status:** `visionary`, `plan-maker` and `teacher-math` are implemented. Usage guides: [teacher-math](docs/teacher-math.md), [plan-maker example](docs/examples/plan-maker/README.md).
+> **Status:** `visionary`, `plan-maker` and `teacher-math` are implemented. Usage guides: [teacher-math](docs/teacher-math.md), [plan-maker example](docs/examples/plan-maker/README.md). All three were tested end to end on a real course: see [simulations](docs/examples/simulations.md).
 
 ## The idea
 
@@ -113,7 +113,8 @@ Empty folders contain a `.gitkeep` file so Git tracks them; it can be deleted on
 - [x] `plan-maker` skill
 - [x] `teacher-math` skill
 - [x] Plugin manifest (`.claude-plugin/plugin.json`)
-- [ ] Usage guide and examples in `docs/` (`teacher-math` and `plan-maker` done)
+- [x] Usage guide and examples in `docs/` (`teacher-math`, `plan-maker`, [simulations](docs/examples/simulations.md))
+- [x] End-to-end simulations on a real course (more or less material, student situations, exam answers checked)
 
 ## License
 

@@ -65,7 +65,10 @@ There are two files:
 - `directive` is the directive `id` from the plan. It is `null` when the user asked for something outside the plan, and then `override` describes the request.
 - `status` is `ungraded` or `graded`. `score`, `item_results` and `mistakes` are filled only when the exam is graded. A `graded` exam is never regraded.
 - `mistakes` is **append-only**. plan-maker's `errors.csv` keys each mistake by its position in the list (`<exam_id>#m<k>`, the k-th mistake), so entries are never reordered, rewritten or deleted. A mistake found later is appended at the end. Two mistakes on one item are two entries.
-- `score` is a percentage from 0 to 100.
+- `score` is a percentage from 0 to 100, one decimal at most.
+- `graded` is the date the exam was graded (`YYYY-MM-DD`), written by grade mode. plan-maker dates the exam's mistakes with it (falling back to `created`).
+- `item_results[].earned` may be negative when `grading_rules` in `meta.json` take points off a wrong mc answer; the items then add up to the total.
+- A blank answer is a mistake entry only when the student couldn't do the item (`error_type: "left blank: …"`). A blank at the end of the exam is `cause: time`; otherwise ask the student why and fill `cause` from the answer.
 - `fingerprint` is a short, normalized description of the item's **setup** without its specific numbers. Two items with the same fingerprint count as the same exercise in `variety` mode. Some good fingerprints:
   - `"limit at infinity, rational function, equal degrees"`
   - `"definite integral by substitution, exponential inner function"`
@@ -140,5 +143,9 @@ There are two files:
   ]
 }
 ```
+
+Two optional fields cover exams that don't number items 1, 2, 3 or don't score mc items as all-or-nothing:
+- `label` on an item, in `meta.json` and `history.json`: the number printed on the exam, for example `"MO 3"` or `"2a"`. `n` stays the integer position (1, 2, 3…) used by `item_results` and `mistakes`.
+- `grading_rules` at the top of `meta.json`: what the real exam says about scoring, for example `{"mc_wrong": -1, "mc_blank": 0}`. Grade mode applies it, and a section score never goes below what the real exam allows (say so when it does not say).
 
 In grade mode, `item_results` and `mistakes` go into `history.json`, not into `meta.json`. The per-item comments go into `solution.html`.
