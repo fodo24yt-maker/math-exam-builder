@@ -188,7 +188,7 @@ Para correr los tests (desde el repositorio): `python3 skills/visionary/scripts/
 - [x] Manifiesto del plugin, instalación desde GitHub con un comando y skill `start` para la primera vez
 - [x] Guías de uso y ejemplos en `docs/`
 - [x] Simulaciones de punta a punta con un curso real, incluida una prueba a ciegas contra un parcial real
-- [ ] Probarlo en la app de Claude (Cowork y chat)
+- [x] Probarlo en la app de Claude (Cowork y chat)
 - [ ] Comentarios de estudiantes que lo usen en un examen real
 
 ## Licencia
