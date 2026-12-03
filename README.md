@@ -188,7 +188,7 @@ Running the tests (from the repository): `python3 skills/visionary/scripts/test_
 - [x] Plugin manifest, one-command install from GitHub and a `start` skill for first-time users
 - [x] Usage guides and examples in `docs/`
 - [x] End-to-end simulations on a real course, including a blind test against a real exam
-- [ ] Test in the Claude app (Cowork and chat)
+- [x] Test in the Claude app (Cowork and chat)
 - [ ] Feedback from students using it on a real exam
 
 ## License
