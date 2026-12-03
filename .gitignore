@@ -1,6 +1,9 @@
 # Private Claude instructions
 CLAUDE.md
+claude/visionario-exam-predictor-f8c3ce
 
 # Python
 __pycache__/
 *.pyc
+
+main
