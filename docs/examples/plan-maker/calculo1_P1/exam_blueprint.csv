@@ -1,0 +1,5 @@
+q_no,section,points,item_id,topic,exercise_type,is_proof,p_final,alternatives
+1,,25,LIM_EPS_DELTA,limits,Prove a limit by ε-δ definition,yes,0.92,LIM_NOTABLE_SIN(0.55);LIM_INF_RATIONAL(0.28)
+2,,25,CONT_PIECEWISE_PARAMS,continuity,Continuity of piecewise function: find parameters,no,0.86,LIM_NOTABLE_SIN(0.55);CONT_BOLZANO_ROOT(0.41)
+3,,25,DERIV_CHAIN_RULE,derivatives,Derivative with the chain rule,no,0.74,CONT_BOLZANO_ROOT(0.41);DERIV_TANGENT_LINE(0.38)
+4,,25,PROOF_DIFF_IMPLIES_CONT,derivatives,Prove: differentiable implies continuous,yes,0.63,DERIV_TANGENT_LINE(0.38);PROOF_BOLZANO(0.24)

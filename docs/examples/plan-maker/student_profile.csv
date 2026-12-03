@@ -1,0 +1,7 @@
+item_id,unit,topic,exercise_type,is_proof,tier,current_level,target_level,notes
+LIM_EPS_DELTA,Limits,limits,Prove a limit by ε-δ definition,yes,tier1,2,,can do linear f with notes; quadratic f not yet
+CONT_PIECEWISE_PARAMS,Continuity,continuity,Continuity of piecewise function: find parameters,no,tier1,3,,
+DERIV_CHAIN_RULE,Derivatives,derivatives,Derivative with the chain rule,no,tier1,1,,
+PROOF_DIFF_IMPLIES_CONT,Derivatives,derivatives,Prove: differentiable implies continuous,yes,tier1,0,,missed that class
+LIM_NOTABLE_SIN,Limits,limits,Notable limits: sin u / u,no,tier2,2,,
+,,continuity,,,,2,,"topic row: applies to every continuity item without its own row"
