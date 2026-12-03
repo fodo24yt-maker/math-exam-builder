@@ -1,6 +1,6 @@
 # Session contract: plan-maker ⇄ teacher-math
 
-plan-maker plans, teacher-math teaches. They talk only through files in one plan folder. This document is the source of truth for those files; `skills/teacher-math/SKILL.md` and `references/teaching.md` defer to it.
+plan-maker plans, teacher-math teaches. They talk only through files in one plan folder. This document is the source of truth for those files; `<this-skill-dir>/../teacher-math/SKILL.md` and `references/teaching.md` defer to it.
 
 ```
 output/plans/<course>_<evaluation>/          e.g. output/plans/cdivv_P2/

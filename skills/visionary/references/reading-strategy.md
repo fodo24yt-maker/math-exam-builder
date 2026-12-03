@@ -14,7 +14,7 @@ Rough costs, from a real course (CDIVV, FING-UdelaR: 10 past exams, 4 practice s
 ## Step 0: inventory before reading
 
 ```bash
-python3 skills/visionary/scripts/extract_text.py inventory <material dirs or files> --out OUT
+python3 <this-skill-dir>/scripts/extract_text.py inventory <material dirs or files> --out OUT
 ```
 
 It writes `OUT/_text/<file>.txt` (normalized text, pages separated by form feeds) and `OUT/inventory.csv`, and prints one line per file: guessed kind (`past_exam`, `practice`, `notes`, `syllabus`, `image`, `unknown`), pages, approximate tokens, year, term, evaluation, whether it contains solutions, duplicates, and pages that need to be looked at as images. It skips `*:Zone.Identifier` files (Windows/WSL download metadata) and hidden files.
@@ -32,7 +32,7 @@ Without `pdftotext` the script stops and says how to install poppler-utils. If i
 ## Past exams
 
 ```bash
-python3 skills/visionary/scripts/extract_text.py pages OUT/_text/<exam>.txt 1-N --statements-only
+python3 <this-skill-dir>/scripts/extract_text.py pages OUT/_text/<exam>.txt 1-N --statements-only
 ```
 
 - Read **statements**. `--statements-only` drops `Solución:` blocks and `Respuesta:` lines from solved exams. Open the solution only when the statement alone doesn't tell you which method the item needs (for example a multiple-choice item whose options hide the technique), and then only that item: `pages ... A-A --grep 'Ejercicio 3'` or the page alone.
@@ -47,7 +47,7 @@ python3 skills/visionary/scripts/extract_text.py pages OUT/_text/<exam>.txt 1-N 
 You need counts, not solutions. For each sheet, list the exercises and map each to an `item_id`: `practice_count` is how many exercises train the item. Exercise headings and first lines are enough:
 
 ```bash
-python3 skills/visionary/scripts/extract_text.py pages OUT/_text/P7.txt 1-5 --grep '^\s*[0-9]+\.|Ejercicio'
+python3 <this-skill-dir>/scripts/extract_text.py pages OUT/_text/P7.txt 1-5 --grep '^\s*[0-9]+\.|Ejercicio'
 ```
 
 **Proof exercises.** Exams often take a short proof from the práctico ("Probar que si lím f = 0 y g es acotada, entonces lím fg = 0"), not only from the theorems of the notes. Find them with `--grep '(Probar|Demostrar|Mostrar) que' --context 2`. Each one that is a general statement (not "probar que esta función es continua") becomes a proof item in `course_signals.csv` with `practice_count`, `expected_level: possible` and the statement in `proof_statement`, so it gets a small but real probability.
@@ -69,8 +69,8 @@ Many courses run twice a year (1st and 2nd semester), with exams of the same eva
 Never read them front to back. Outline first:
 
 ```bash
-python3 skills/visionary/scripts/extract_text.py outline OUT/_text/notas.txt            # table of contents only, if long
-python3 skills/visionary/scripts/extract_text.py outline OUT/_text/notas.txt --pages 91-175   # in-scope chapters
+python3 <this-skill-dir>/scripts/extract_text.py outline OUT/_text/notas.txt            # table of contents only, if long
+python3 <this-skill-dir>/scripts/extract_text.py outline OUT/_text/notas.txt --pages 91-175   # in-scope chapters
 ```
 
 The outline lists the table of contents (with PDF page numbers), every numbered `Teorema / Definición / Proposición / Lema / Corolario`, whether a proof follows (`[proof]`), and the `Importante` / `Extra` boxes some notes use. That is most of what `course_signals.csv` needs:

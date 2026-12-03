@@ -1,6 +1,6 @@
 {
   "name": "math-exam-builder",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Prepares you for math exams: analyzes your material, builds a study plan, teaches the scheduled study sessions and generates and grades practice exams that follow it.",
   "author": {
     "name": "Santiago"

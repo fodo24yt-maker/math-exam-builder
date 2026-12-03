@@ -16,7 +16,7 @@ This file explains how `scripts/plan_maker.py` turns visionary's predictions int
 
 ### visionary output (read-only)
 
-`--predictions` takes an analysis folder, `predictions.csv` or `predictions.json`, as defined in `skills/visionary/references/output-contract.md` (schema_version 1.x; another major version is an error).
+`--predictions` takes an analysis folder, `predictions.csv` or `predictions.json`, as defined in `<this-skill-dir>/../visionary/references/output-contract.md` (schema_version 1.x; another major version is an error).
 
 - **Item columns.** The script needs these columns: `item_id, topic, exercise_type, is_proof, p_final, tier, confidence, expected_points`. It also uses `rank, unit, proof_statement, ci80_low, ci80_high, avg_points, teacher_statement, rationale` when they are present.
 - **Metadata.** `exam_date`, `course`, `evaluation` and `warnings` come from `predictions.json → meta`. When you pass the CSV, the script also reads the `predictions.json` next to it.
@@ -47,7 +47,7 @@ When more than one applies, the most specific wins: the date, then the weekday, 
 
 ### `history.json` (teacher-math)
 
-See `skills/teacher-math/references/history-schema.md`. The script reads two things from it:
+See `<this-skill-dir>/../teacher-math/references/history-schema.md`. The script reads two things from it:
 
 - The `mistakes` of the last `HISTORY_WINDOW` exams with `status: graded`, newest first by `created` (§3).
 - The highest `T<n>` among the `directive` values. New directive ids start after it.
@@ -181,7 +181,7 @@ k = min(max(1, days // 4),
 
 **Modes.** The last regular exam is `mock`. The first is `variety`. Those in between alternate `reinforce` and `variety`. The diagnostic exam is `variety`.
 
-**Directive fields.** Each directive follows `skills/teacher-math/references/test-directive.md`:
+**Directive fields.** Each directive follows `<this-skill-dir>/../teacher-math/references/test-directive.md`:
 
 | Field | Value |
 |---|---|

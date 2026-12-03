@@ -5,6 +5,8 @@ description: Builds a day-by-day study plan for a math exam (parcial, midterm, f
 
 # Plan-maker: what to study each day
 
+> **Paths.** `<this-skill-dir>` is the folder that contains this SKILL.md (Claude Code shows it as the skill's base directory when the skill loads); the other skills of the plugin are its siblings (`<this-skill-dir>/../plan-maker`). Every other path (`data/`, `output/`) is relative to the student's project folder: the folder Claude Code was opened in. Run the scripts from there. If `python3` is not found (Windows), use `python` or `py -3`.
+
 You are the planner in the middle of the math-exam-builder pipeline:
 
 ```
@@ -45,7 +47,7 @@ The arithmetic is done by `scripts/plan_maker.py`. It uses only the Python stand
 
 ### 1. Find visionary's output
 
-Look in `output/analysis/<course>_<evaluation>/`. You need `predictions.csv` (or `predictions.json`). `exam_blueprint.csv` is optional, but the mock exam directive points teacher-math to it. The script reads the folder directly and accepts schema_version 1.x of `skills/visionary/references/output-contract.md`.
+Look in `output/analysis/<course>_<evaluation>/`. You need `predictions.csv` (or `predictions.json`). `exam_blueprint.csv` is optional, but the mock exam directive points teacher-math to it. The script reads the folder directly and accepts schema_version 1.x of `<this-skill-dir>/../visionary/references/output-contract.md`.
 
 From the predictions, plan-maker uses:
 - `expected_points`: the main weight
@@ -75,7 +77,7 @@ If something optional is missing, don't stall. Use the default and say which one
 The plan is only as good as this step. Create the file from the predictions:
 
 ```bash
-python3 skills/plan-maker/scripts/plan_maker.py profile-template \
+python3 <this-skill-dir>/scripts/plan_maker.py profile-template \
   --predictions output/analysis/calculo1_P1 --out data/student_profile.csv
 ```
 
@@ -115,7 +117,7 @@ Also read the log yourself before asking for levels: a run of `pass` on an item 
 ### 5. Build
 
 ```bash
-python3 skills/plan-maker/scripts/plan_maker.py build \
+python3 <this-skill-dir>/scripts/plan_maker.py build \
   --predictions output/analysis/calculo1_P1 \
   --profile data/student_profile.csv --history output/exams/history.json \
   --start 2026-12-02 --minutes 150 --weekly sat=240,sun=60 \
@@ -221,5 +223,5 @@ Rebuild whenever reality changes. Use the same command with `--start <today>`, t
 - Invent probabilities, weights or past-exam evidence. They come from visionary.
 - Drop an in-scope item, or tell a student a topic "won't come". Low priority means light review.
 - Schedule more minutes than the student said they have, or new material on the last day.
-- Edit the `## Test directives` YAML by hand in a way that breaks `skills/teacher-math/references/test-directive.md`. Directive ids are never reused.
+- Edit the `## Test directives` YAML by hand in a way that breaks `<this-skill-dir>/../teacher-math/references/test-directive.md`. Directive ids are never reused.
 - Compute the allocation by hand when the script can do it.

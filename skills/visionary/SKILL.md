@@ -5,6 +5,8 @@ description: The "visionario". Analyses a course's past exams year by year, toge
 
 # Visionary: what is most likely to be on the exam
 
+> **Paths.** `<this-skill-dir>` is the folder that contains this SKILL.md (Claude Code shows it as the skill's base directory when the skill loads); the other skills of the plugin are its siblings (`<this-skill-dir>/../plan-maker`). Every other path (`data/`, `output/`) is relative to the student's project folder: the folder Claude Code was opened in. Run the scripts from there. If `python3` is not found (Windows), use `python` or `py -3`.
+
 You are the analyst at the start of the math-exam-builder pipeline:
 
 ```
@@ -50,7 +52,7 @@ The statistics are done by `scripts/visionary.py`. It uses only the Python stand
 Course material is big and context is finite. **Never open a PDF as images, or read a file front to back, before the inventory tells you what it is.** Run once:
 
 ```bash
-python3 skills/visionary/scripts/extract_text.py inventory <material dirs/files> --out OUT
+python3 <this-skill-dir>/scripts/extract_text.py inventory <material dirs/files> --out OUT
 ```
 
 It caches every PDF as text in `OUT/_text/`, writes `OUT/inventory.csv` and prints each file's kind, year, size, duplicates and the pages that need an image read. Then:
@@ -63,7 +65,7 @@ Details and costs: `references/reading-strategy.md`. Read it when there are more
 
 ### 1. Intake
 
-Read everything already available first (inventory, then first pages): `data/past-exams/`, `data/syllabus/`, `data/notes/`, plus any attachments. Then ask **once**, in the student's language, only for what is missing:
+Read everything already available first (inventory, then first pages): everything under `data/` (usually `data/past-exams/`, `data/syllabus/`, `data/notes/`, `data/reference/`, but students also drop files straight into `data/` or other subfolders: run the inventory on all of `data/`, it guesses each file's kind), plus any attachments. Then ask **once**, in the student's language, only for what is missing:
 
 - **Course and institution**: exact course name and code, university or faculty, cátedra if there are several.
 - **Which evaluation**: 1st parcial, 2nd parcial, final, recuperatorio... and **which units it covers**. This matters a lot: a 1st parcial covering units 1–3 must never be predicted from unit 5 questions.
@@ -136,7 +138,7 @@ Decide with the rubric in `references/taxonomy.md`. In short: has it been asked 
 ### 6. Validate and backtest
 
 ```bash
-python3 skills/visionary/scripts/visionary.py validate \
+python3 <this-skill-dir>/scripts/visionary.py validate \
   --bank OUT/exam_bank.csv --signals OUT/course_signals.csv --scope OUT/syllabus_scope.csv \
   --evaluation P1 --out OUT
 ```
@@ -146,7 +148,7 @@ Fix every ERROR and read every WARNING. The typical problem is one item with two
 Now read the hold-out exams and add them to `exam_bank.csv`. Then run:
 
 ```bash
-python3 skills/visionary/scripts/visionary.py backtest [same flags] [--current-setter "Prof X"]
+python3 <this-skill-dir>/scripts/visionary.py backtest [same flags] [--current-setter "Prof X"]
 ```
 
 The backtest predicts each held-out exam using **only** earlier exams, then scores the prediction. It reports three versions, and you must always report the honest ones:
@@ -171,7 +173,7 @@ Note that the backtest scores the *history* model. Past terms' practice sheets u
 ### 7. Predict
 
 ```bash
-python3 skills/visionary/scripts/visionary.py predict [same flags] \
+python3 <this-skill-dir>/scripts/visionary.py predict [same flags] \
   --exam-date 2025-05-10 --lang es --course "Cálculo 1" --institution "..." 
 ```
 

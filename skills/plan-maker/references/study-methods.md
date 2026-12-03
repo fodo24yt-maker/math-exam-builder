@@ -1,6 +1,6 @@
 # Study methods: what each session `kind` is for
 
-plan-maker chooses the kind; teacher-math runs it (`skills/teacher-math/references/teaching.md`). Every kind is built on retrieval: the student attempts, recalls or writes before seeing anything.
+plan-maker chooses the kind; teacher-math runs it (`<this-skill-dir>/../teacher-math/references/teaching.md`). Every kind is built on retrieval: the student attempts, recalls or writes before seeing anything.
 
 ## How plan-maker picks the kind
 

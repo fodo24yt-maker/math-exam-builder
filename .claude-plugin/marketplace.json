@@ -1,0 +1,19 @@
+{
+  "name": "math-exam-builder",
+  "owner": {
+    "name": "Santiago"
+  },
+  "metadata": {
+    "description": "Math exam preparation: predicts what will be on the exam, builds a study plan, teaches the sessions and generates and grades practice exams."
+  },
+  "plugins": [
+    {
+      "name": "math-exam-builder",
+      "source": "./",
+      "description": "Prepares you for math exams: analyzes your material, builds a study plan, teaches the scheduled study sessions and generates and grades practice exams that follow it.",
+      "version": "0.2.0",
+      "license": "MIT",
+      "keywords": ["math", "exam", "study-plan", "practice-exam", "teacher"]
+    }
+  ]
+}
