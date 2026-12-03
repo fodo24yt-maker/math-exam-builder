@@ -1,4 +1,3 @@
-claude/math-exam-prep-skill-ba0e49
 # math-exam-builder
 
 A Claude plugin that prepares you for math exams. You give it your material (syllabus, notes, past exams) and it builds a realistic study path: what to study, in what order, and how to practice it with exams that look like the real one.
@@ -115,7 +114,6 @@ Empty folders contain a `.gitkeep` file so Git tracks them; it can be deleted on
 
 See [LICENSE](LICENSE).
 
-claude/visionario-exam-predictor-f8c3ce
 # math-exam-builder
 
 A Claude plugin that prepares you for math exams. You give it your material (syllabus, notes, past exams) and it builds a realistic study path: what to study, in what order, and how to practice it with exams that look like the real one.
@@ -351,5 +349,3 @@ Empty folders contain a `.gitkeep` file so Git tracks them; it can be deleted on
 ## License
 
 See [LICENSE](LICENSE).
-main
-main
